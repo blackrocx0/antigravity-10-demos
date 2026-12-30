@@ -1,0 +1,111 @@
+{
+  "generated_at": "2026-12-29T13:18:00+08:00",
+  "human_review_gate": "APPROVED_AND_REMEDIATED_FOR_DEPLOY",
+  "swarm_execution_note": "Layer 1（Backend）由研究型 Subagent (3f2a7e90) 獨立完成逐行審查；Layer 2 與 Layer 3 Subagent 因 Flash 額度達上限 (429 RESOURCE_EXHAUSTED) 而改由主代理搭配靜態掃描腳本直接完成審查並如實揭露。",
+  "findings": [
+    {
+      "layer": "Backend API",
+      "severity": "HIGH",
+      "title": "管理端點未驗證身分且可存取訂閱者 PII 與解鎖 Token",
+      "location": "server.py:354-385, 577-649, 673-686",
+      "detail": "GET /api/newsletter/stats 與 outbox-item 無需授權即可讀取所有訂閱者 Email/名稱與含 unlock_token 之歡迎信；POST /api/newsletter/broadcast 與 /api/tests/run 亦無管理員 Token。",
+      "recommendation": "加入本地管理員 Bearer Token 或 Session Cookie 驗證，並在統計清單中遮罩敏感欄位。"
+    },
+    {
+      "layer": "Backend API",
+      "severity": "HIGH",
+      "title": "POST 端點缺乏 CSRF/Origin 檢查，且 GET 退訂可被無聲觸發",
+      "location": "server.py:336-341, 422-436, 527-686",
+      "detail": "do_POST 未驗證 Content-Type 與 Origin/Referer，外部網頁可用 no-cors POST 觸發本地端點；GET /api/newsletter/unsubscribe 透過 GET 變更訂閱狀態，易被郵件預覽掃描或圖片標籤誤觸。",
+      "recommendation": "POST 檢查 Origin 與 Content-Type: application/json；退訂改為 GET 確認頁 + POST 執行並採用 HMAC 簽章。"
+    },
+    {
+      "layer": "Backend API",
+      "severity": "HIGH",
+      "title": "電子報 body_html 未經 HTML 白名單消毒即直接嵌入渲染",
+      "location": "server.py:146-176, 577-595",
+      "detail": "render_email_template 對 subject 與 name 執行了 html.escape，但 body_html 直接嵌入模板 div 中，未移除 <script>、事件屬性 on* 或 javascript: URI，存在 Stored XSS 風險。",
+      "recommendation": "儲存與渲染前以白名單 HTML Sanitizer 淨化 body_html，只允許安全排版標籤與 http/https/相對路徑。"
+    },
+    {
+      "layer": "Backend API",
+      "severity": "HIGH",
+      "title": "重複訂閱相同 Email 時直接回傳既有 unlock_token 並強制復原狀態",
+      "location": "server.py:531-575 (L543-546, L570)",
+      "detail": "若某 Email 曾退訂，他人再次以該 Email 呼叫 /api/newsletter/subscribe 會把狀態改回 active 並直接取得其既有 unlock_token。",
+      "recommendation": "重複訂閱僅重寄驗證信，不在 API 回應暴露既有 Token；曾退訂者需經 Double Opt-in。"
+    },
+    {
+      "layer": "Frontend XSS/Sandbox",
+      "severity": "MEDIUM",
+      "title": "信件預覽 iframe 使用 allow-same-origin，可能讓純 HTML 郵件發起同源 GET 請求",
+      "location": "07-self-hosted-newsletter/index.html:130, 245",
+      "detail": "雖然未加 allow-scripts（阻擋了 JS 執行），但 sandbox=\"allow-same-origin\" 允許 iframe 內嵌的 <img src=\"/api/newsletter/unsubscribe?...\"> 等同源請求攜帶同源上下文，搭配上述 GET 退訂可造成非預期退訂。",
+      "recommendation": "將預覽 iframe 改為嚴格 sandbox=\"\"（空旗標完全隔離 origin），並配合後端 HTML 淨化。"
+    },
+    {
+      "layer": "Backend API",
+      "severity": "MEDIUM",
+      "title": "點擊追蹤轉址檢查可被反斜線 /\\domain 繞過導致 Open Redirect",
+      "location": "server.py:403-420",
+      "detail": "僅阻擋非 / 開頭或 // 開頭的 target_url，但現代瀏覽器會將 Location: /\\evil.com 正規化為 //evil.com。",
+      "recommendation": "使用 urllib.parse.urlsplit 嚴格檢查 scheme==''、netloc=='' 且不含反斜線與控制字元。"
+    },
+    {
+      "layer": "Backend API",
+      "severity": "MEDIUM",
+      "title": "靜態檔案僅阻擋 .db/.sqlite，未阻擋原始碼 server.py 與 .db-wal",
+      "location": "server.py:299-315",
+      "detail": "safe_resolve_static 以專案根目錄為基礎，可透過 GET /server.py 下載後端程式碼或讀取內部 JSON 報告，且未阻擋 SQLite WAL 附屬檔。",
+      "recommendation": "改採公開前端目錄/副檔名白名單，明確拒絕 .py、.db* 與內部設定檔。"
+    },
+    {
+      "layer": "Backend API",
+      "severity": "MEDIUM",
+      "title": "HTTP Range 請求一次將範圍載入記憶體且未實作 416 回應",
+      "location": "server.py:498-516",
+      "detail": "self.wfile.write(f.read(length)) 在 Bytes=0- 請求下會將整個大型 MP4 載入記憶體。",
+      "recommendation": "改為 64 KB 分塊串流寫入，並對無效 Range 回傳 416 Range Not Satisfiable。"
+    },
+    {
+      "layer": "Backend & Infra",
+      "severity": "MEDIUM",
+      "title": "sync 掃描父層工作區缺速率/檔案上限且 /api/tests/run 未限制並行",
+      "location": "server.py:192-284, 673-686",
+      "detail": "GET /api/auditor/scan?target=workspace 同步遍歷整個上層目錄並回傳絕對路徑；POST /api/tests/run 未加 Execution Lock，可被重複請求啟動多個測試子程序。",
+      "recommendation": "為 scan_projects 加入快取與檔案數上限、移除絕對路徑回傳；為 /api/tests/run 加入單一執行鎖與 TimeoutExpired 例外處理。"
+    },
+    {
+      "layer": "Backend API",
+      "severity": "LOW",
+      "title": "Token 使用 sha256(time.time()) 產生，缺乏密碼學不可預測性",
+      "location": "server.py:105, 542, 551, 606, 637",
+      "detail": "測試種子與新建立之 unlock_token / tracking_id 僅以時間戳雜湊截斷，高併發或可預測情境下強度不足。",
+      "recommendation": "改用標準庫 secrets.token_urlsafe(24) / secrets.token_hex(16)。"
+    },
+    {
+      "layer": "Frontend & Headers",
+      "severity": "LOW",
+      "title": "缺少瀏覽器安全標頭 (X-Content-Type-Options / CSP / Referrer-Policy)",
+      "location": "server.py:321-335, 01-jiufen-aerial/index.html:99-102",
+      "detail": "HTTP 回應未帶 nosniff 與 CSP 標頭；Case 01 縮圖使用了 inline onerror=\"...\" 屬性，未來套用嚴格 CSP 時需改為 JS addEventListener。",
+      "recommendation": "統一在回應加入安全標頭並將少數 inline 事件改由事件監聽器綁定。"
+    },
+    {
+      "layer": "Backend API",
+      "severity": "INFO",
+      "title": "所有 SQLite 查詢皆採用參數化查詢 (?)",
+      "location": "server.py:94-141, 357-444, 536-645",
+      "detail": "未發現任何字串拼接 SQL，全面採用 ? 參數綁定與 DB_LOCK 保護。",
+      "recommendation": "持續保持參數化查詢實踐。"
+    },
+    {
+      "layer": "Frontend & Infra",
+      "severity": "INFO",
+      "title": "前端動態列表使用 escapeHtml/esc 跳脫、Python 子程序皆用參數陣列 (shell=False)、無硬編碼金鑰",
+      "location": "07/08/09/10/*.html, render_*.py, make_demo_video.py",
+      "detail": "未發現 eval()、無硬編碼 AWS/API 金鑰；所有 FFmpeg 與測試子程序皆使用陣列參數呼叫（無 shell injection），os.walk 亦維持預設 followlinks=False。",
+      "recommendation": "維持安全編碼規範，待人工核准後再依序套用上述 HIGH/MEDIUM 修復項目。"
+    }
+  ]
+}

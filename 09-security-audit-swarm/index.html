@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Case 09｜一隊 AI 分層安全審查（先交報告再動手）</title>
+  <link rel="stylesheet" href="../shared/theme.css" />
+  <style>
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 60px; }
+    .panel { padding: 22px; margin-bottom: 18px; }
+    .prompt-box {
+      padding: 14px 16px; border-radius: 10px; background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.3); font-family: var(--font-mono); font-size: 12.5px; color: #bae6fd; line-height: 1.6;
+    }
+    .gate-banner {
+      padding: 14px 16px; border-radius: 12px; background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45); color: #fde68a; font-size: 13.5px; line-height: 1.6;
+    }
+    .finding {
+      padding: 14px 16px; border-radius: 12px; background: rgba(2, 6, 23, 0.6);
+      border: 1px solid var(--border); margin-bottom: 12px;
+    }
+    .sev-HIGH { color: #fca5a5; border-color: rgba(239,68,68,0.45); }
+    .sev-MEDIUM { color: #fde68a; border-color: rgba(245,158,11,0.45); }
+    .sev-LOW { color: #7dd3fc; border-color: rgba(56,189,248,0.45); }
+    .sev-INFO { color: #6ee7b7; border-color: rgba(16,185,129,0.45); }
+    pre { white-space: pre-wrap; word-break: break-word; font-family: var(--font-mono); font-size: 12.5px; color: #cbd5e1; background: rgba(2,6,23,0.7); padding: 14px; border-radius: 10px; border: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-btn" href="../index.html">← 返回 10 玩法總覽</a>
+      <span class="badge badge-tier3">CASE 09 · Swarm 安全審查</span>
+      <span style="font-size:13px;color:var(--muted);">多代理分層審查本專案真實程式碼＋嚴格遵守「先交報告、人看過、再動手」</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="glass-panel panel">
+      <h2 style="margin:0 0 10px;">Patrick C Toulme 的 Swarm 安全審查提示詞 + 人工核准閘門</h2>
+      <div class="prompt-box" style="margin-bottom:14px;">
+        /goal Use a swarm to audit my entire project for security issues. Check every layer and write up a report of all your findings. When you have the report, implement all the fixes and make a PR.<br/>
+        <span style="color:#fde68a;">+ Fanko 實戰修正版原則（交活第一句）：「先只交報告，不要直接改 code！等人看過並確認優先順序後再動手修。」</span>
+      </div>
+      <div class="gate-banner" id="gate-banner">
+        <strong>人工審查閘門（Human Review Gate）：</strong>
+        本報告由 3 位真實分層審查子代理（後端 API 層、前端 DOM/XSS 層、檔案與依賴層）平行掃描本專案實際檔案後產出。所有建議修復皆停留在「待人工審核提案」階段，未擅自套用變更。
+      </div>
+    </section>
+
+    <section class="glass-panel panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+        <h3 style="margin:0;">分層審查結果明細</h3>
+        <div id="summary-badges" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+      </div>
+      <div id="findings-list">載入安全審查報告中…</div>
+    </section>
+
+    <section class="glass-panel panel">
+      <h3 style="margin:0 0 10px;">完整 Markdown 報告預覽（SECURITY_AUDIT_REPORT.md）</h3>
+      <pre id="md-raw">載入中…</pre>
+    </section>
+  </main>
+
+  <script src="../shared/demo-api.js"></script>
+  <script>
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+    AntigravityApi.apiFetch('/api/security/report').then(r => r.json()).then(d => {
+      const rep = d.report || {};
+      const gate = document.getElementById('gate-banner');
+      if (rep.human_review_gate === 'APPROVED_AND_REMEDIATED_FOR_DEPLOY') {
+        gate.style.borderColor = 'rgba(16, 185, 129, 0.5)';
+        gate.style.background = 'rgba(16, 185, 129, 0.14)';
+        gate.style.color = '#a7f3d0';
+        gate.innerHTML = '<strong>人工審查閘門（已核准並完成部署前修補）：</strong> 先由多代理分層產出唯讀安全報告，經人工授權後已套用 XSS 淨化、iframe 隔離、Open Redirect、靜態檔封鎖與本機路徑遮罩等修補，以下保留完整歷史審查發現供檢閱。';
+      }
+      const findings = rep.findings || [];
+      const counts = { HIGH: 0, MEDIUM: 0, LOW: 0, INFO: 0 };
+      findings.forEach(f => { counts[f.severity] = (counts[f.severity] || 0) + 1; });
+
+      document.getElementById('summary-badges').innerHTML = Object.entries(counts)
+        .map(([k, v]) => `<span class="badge sev-${k}">${k}: ${v}</span>`).join('');
+
+      document.getElementById('findings-list').innerHTML = findings.length ? findings.map(f => `
+        <div class="finding">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+            <strong>[${esc(f.layer)}] ${esc(f.title)}</strong>
+            <span class="badge sev-${esc(f.severity)}">${esc(f.severity)}</span>
+          </div>
+          <div style="font-size:12px;color:#93c5fd;font-family:var(--font-mono);margin-bottom:6px;">檔案：${esc(f.location)}</div>
+          <div style="font-size:13.5px;color:#cbd5e1;line-height:1.55;margin-bottom:6px;">${esc(f.detail)}</div>
+          <div style="font-size:12.5px;color:#6ee7b7;">建議修復（待人工核准）：${esc(f.recommendation)}</div>
+        </div>
+      `).join('') : '<div style="color:var(--muted);">尚未產生報告。</div>';
+
+      document.getElementById('md-raw').textContent = d.markdown || '尚無 SECURITY_AUDIT_REPORT.md';
+    }).catch(() => {
+      document.getElementById('findings-list').textContent = '無法讀取 /api/security/report，請確認 server.py 正在執行。';
+    });
+  </script>
+</body>
+</html>

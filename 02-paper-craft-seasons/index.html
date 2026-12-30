@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Case 02｜紙藝五季小世界</title>
+  <link rel="stylesheet" href="../shared/theme.css" />
+  <style>
+    body, html { width: 100%; height: 100%; overflow: hidden; }
+    #stage { position: relative; width: 100%; height: calc(100vh - 53px); }
+    canvas { display: block; width: 100%; height: 100%; }
+    .hud {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      width: min(350px, calc(100vw - 32px));
+      padding: 16px;
+      z-index: 20;
+    }
+    .season-pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .season-bar { display: flex; gap: 5px; margin: 10px 0; }
+    .season-dot {
+      flex: 1;
+      text-align: center;
+      font-size: 11px;
+      padding: 5px 2px;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.55);
+      color: var(--muted);
+    }
+    .season-dot.active { color: #fff; border-color: #fff; font-weight: 700; background: rgba(56, 189, 248, 0.25); }
+    .touch-controls {
+      position: absolute;
+      bottom: 18px;
+      right: 18px;
+      display: flex;
+      gap: 8px;
+      z-index: 20;
+    }
+    .touch-btn {
+      width: 52px; height: 52px; border-radius: 12px;
+      border: 1px solid var(--border); background: rgba(15,23,42,0.75); color: #fff; font-size: 18px; font-weight: 700; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-btn" href="../index.html">← 返回 10 玩法總覽</a>
+      <span class="badge badge-tier1">CASE 02 · 紙藝五季</span>
+      <span style="font-size:13px;color:var(--muted);">立體書摺紙風格・一頁頁展開五個季節</span>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn" id="btn-auto">自動巡航：開</button>
+      <button class="btn" id="btn-weather">天氣：晴晝</button>
+    </div>
+  </header>
+
+  <div id="stage">
+    <div class="hud glass-panel">
+      <span class="season-pill" id="season-name">🌸 第一章：春之櫻林</span>
+      <p style="margin:0 0 10px;font-size:12.5px;color:var(--muted);line-height:1.5;">
+        使用 <b>W/S</b> 或 <b>↑/↓</b> 加速減速，<b>A/D</b> 或 <b>←/→</b> 左右轉向。前方的紙藝樹木、山丘與建築會像立體書一樣從平面一頁頁彈起！
+      </p>
+      <div class="season-bar" id="season-bar">
+        <button class="season-dot active" data-s="0">春櫻</button>
+        <button class="season-dot" data-s="1">夏林</button>
+        <button class="season-dot" data-s="2">秋楓</button>
+        <button class="season-dot" data-s="3">沙漠</button>
+        <button class="season-dot" data-s="4">冬雪</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:12px;color:#cbd5e1;">
+        <span>里程：<strong id="dist-val">0</strong> m</span>
+        <span>時速：<strong id="spd-val">0</strong> km/h</span>
+      </div>
+    </div>
+
+    <div class="touch-controls">
+      <button class="touch-btn" id="t-left">◀</button>
+      <button class="touch-btn" id="t-up">▲</button>
+      <button class="touch-btn" id="t-down">▼</button>
+      <button class="touch-btn" id="t-right">▶</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from '../shared/vendor/three.module.js';
+
+    const container = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    const SEASONS = [
+      { name: '🌸 第一章：春之櫻林', sky: 0xfde2e4, ground: 0xb7e4c7, tree1: 0xffb3c6, tree2: 0xff8fab, hill: 0x95d5b2, particle: 0xffccd5 },
+      { name: '🌲 第二章：夏之翠林', sky: 0xcaf0f8, ground: 0x74c69d, tree1: 0x2d6a4f, tree2: 0x40916c, hill: 0x52b788, particle: 0xd8f3dc },
+      { name: '🍁 第三章：秋之楓谷', sky: 0xffe5d9, ground: 0xe9c46a, tree1: 0xe76f51, tree2: 0xf4a261, hill: 0xd4a373, particle: 0xe76f51 },
+      { name: '🏜️ 第四章：金沙荒漠', sky: 0xfaedcd, ground: 0xe6ccb2, tree1: 0x606c38, tree2: 0xbc6c25, hill: 0xddb892, particle: 0xf5ebe0 },
+      { name: '❄️ 第五章：冬之雪原', sky: 0xdbeafe, ground: 0xf1f5f9, tree1: 0x94a3b8, tree2: 0xcbd5e1, hill: 0xe2e8f0, particle: 0xffffff },
+    ];
+
+    const skyColor = new THREE.Color(SEASONS[0].sky);
+    scene.background = skyColor;
+    scene.fog = new THREE.Fog(skyColor.getHex(), 32, 115);
+
+    const camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 0.1, 220);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const hemi = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.9);
+    scene.add(hemi);
+    const sun = new THREE.DirectionalLight(0xfff7ed, 1.35);
+    sun.position.set(18, 32, 14);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.camera.left = -40;
+    sun.shadow.camera.right = 40;
+    sun.shadow.camera.top = 40;
+    sun.shadow.camera.bottom = -40;
+    scene.add(sun);
+
+    // Paper-craft car
+    const car = new THREE.Group();
+    const paperCarMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.92, flatShading: true });
+    const paperTrimMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, flatShading: true });
+    const paperWheelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.95, flatShading: true });
+
+    const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.65, 3.0), paperCarMat);
+    chassis.position.y = 0.58;
+    chassis.castShadow = true;
+    car.add(chassis);
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.62, 1.55), paperTrimMat);
+    cabin.position.set(0, 1.15, -0.15);
+    cabin.castShadow = true;
+    car.add(cabin);
+    const wheels = [];
+    for (const [wx, wz] of [[-0.9, 0.95], [0.9, 0.95], [-0.9, -0.95], [0.9, -0.95]]) {
+      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.24, 10), paperWheelMat);
+      w.rotation.z = Math.PI / 2;
+      w.position.set(wx, 0.36, wz);
+      w.castShadow = true;
+      car.add(w);
+      wheels.push(w);
+    }
+    scene.add(car);
+
+    // Endless scrolling paper road & ground
+    const groundMat = new THREE.MeshStandardMaterial({ color: SEASONS[0].ground, roughness: 0.95, flatShading: true });
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 260, 24, 24), groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    const roadMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.95 });
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 260), roadMat);
+    road.rotation.x = -Math.PI / 2;
+    road.position.y = 0.02;
+    road.receiveShadow = true;
+    scene.add(road);
+
+    // Pop-up paper-craft chunks along Z
+    const SEGMENT_LEN = 12;
+    const NUM_SEGMENTS = 12;
+    const SEASON_LEN = 140; // meters per season
+    const segments = [];
+
+    function createPaperProp(seasonIdx, side) {
+      const s = SEASONS[seasonIdx];
+      const pivot = new THREE.Group();
+      const mat1 = new THREE.MeshStandardMaterial({ color: s.tree1, roughness: 0.92, flatShading: true, side: THREE.DoubleSide });
+      const mat2 = new THREE.MeshStandardMaterial({ color: s.tree2, roughness: 0.92, flatShading: true, side: THREE.DoubleSide });
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x7f5539, roughness: 0.95, flatShading: true });
+
+      if (seasonIdx === 3) {
+        // Desert: folded pyramid dune + origami cactus
+        const dune = new THREE.Mesh(new THREE.ConeGeometry(4.5, 2.8, 4), new THREE.MeshStandardMaterial({ color: s.hill, roughness: 0.95, flatShading: true }));
+        dune.position.set(side * 5.2, 1.4, 0);
+        dune.castShadow = true;
+        pivot.add(dune);
+        const cactus = new THREE.Mesh(new THREE.BoxGeometry(0.65, 2.8, 0.65), mat1);
+        cactus.position.set(0, 1.4, 0);
+        cactus.castShadow = true;
+        pivot.add(cactus);
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.5, 0.5), mat1);
+        arm.position.set(0.4, 1.6, 0);
+        pivot.add(arm);
+      } else if (seasonIdx === 4 && Math.random() > 0.55) {
+        // Winter: snow cabin
+        const walls = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.0, 2.6), mat2);
+        walls.position.y = 1.0;
+        walls.castShadow = true;
+        pivot.add(walls);
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(2.5, 1.6, 4), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, flatShading: true }));
+        roof.rotation.y = Math.PI / 4;
+        roof.position.y = 2.65;
+        roof.castShadow = true;
+        pivot.add(roof);
+      } else {
+        // Origami layered tree / cherry blossom / pine
+        const trunk = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.6, 0.45), trunkMat);
+        trunk.position.y = 0.8;
+        trunk.castShadow = true;
+        pivot.add(trunk);
+        const layers = seasonIdx === 1 || seasonIdx === 4 ? 3 : 2;
+        for (let k = 0; k < layers; k++) {
+          const r = 1.8 - k * 0.42;
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(r, 1.9, seasonIdx === 0 ? 6 : 4), k % 2 === 0 ? mat1 : mat2);
+          cone.position.y = 2.0 + k * 1.15;
+          cone.rotation.y = k * 0.4;
+          cone.castShadow = true;
+          pivot.add(cone);
+        }
+        // Folded hill behind
+        const hill = new THREE.Mesh(new THREE.ConeGeometry(5.2, 4.2, 4), new THREE.MeshStandardMaterial({ color: s.hill, roughness: 0.94, flatShading: true }));
+        hill.position.set(side * 6.0, 2.1, -1.5);
+        hill.castShadow = true;
+        pivot.add(hill);
+      }
+      // Start flat like an unopened pop-up book page
+      pivot.rotation.x = -Math.PI / 2;
+      return pivot;
+    }
+
+    function populateSegment(seg, worldZ) {
+      while (seg.children.length) seg.remove(seg.children[0]);
+      const dist = Math.max(0, -worldZ);
+      const seasonIdx = Math.floor(dist / SEASON_LEN) % SEASONS.length;
+      // Road dashed strip
+      const stripe = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 4.5), new THREE.MeshBasicMaterial({ color: 0xe2e8f0 }));
+      stripe.rotation.x = -Math.PI / 2;
+      stripe.position.y = 0.04;
+      seg.add(stripe);
+
+      seg.userData.popups = [];
+      for (const side of [-1, 1]) {
+        const x = side * (6.2 + Math.random() * 5.0);
+        const prop = createPaperProp(seasonIdx, side);
+        prop.position.set(x, 0, (Math.random() - 0.5) * 4);
+        seg.add(prop);
+        seg.userData.popups.push(prop);
+      }
+      seg.position.z = worldZ;
+    }
+
+    for (let i = 0; i < NUM_SEGMENTS; i++) {
+      const g = new THREE.Group();
+      scene.add(g);
+      populateSegment(g, -i * SEGMENT_LEN + 12);
+      segments.push(g);
+    }
+
+    // Floating seasonal particles (petals / leaves / snowflakes)
+    const PCOUNT = 260;
+    const pGeo = new THREE.BufferGeometry();
+    const pArr = new Float32Array(PCOUNT * 3);
+    for (let i = 0; i < PCOUNT; i++) {
+      pArr[i * 3] = (Math.random() - 0.5) * 40;
+      pArr[i * 3 + 1] = Math.random() * 16 + 1;
+      pArr[i * 3 + 2] = (Math.random() - 0.5) * 80;
+    }
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pArr, 3));
+    const pMat = new THREE.PointsMaterial({ color: SEASONS[0].particle, size: 0.35, transparent: true, opacity: 0.85 });
+    const particles = new THREE.Points(pGeo, pMat);
+    scene.add(particles);
+
+    // Controls
+    const keys = {};
+    window.addEventListener('keydown', e => { keys[e.code] = true; });
+    window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+    function bindTouch(id, code) {
+      const el = document.getElementById(id);
+      const on = () => { keys[code] = true; };
+      const off = () => { keys[code] = false; };
+      el.addEventListener('mousedown', on); el.addEventListener('mouseup', off); el.addEventListener('mouseleave', off);
+      el.addEventListener('touchstart', e => { e.preventDefault(); on(); }); el.addEventListener('touchend', off);
+    }
+    bindTouch('t-left', 'KeyA'); bindTouch('t-right', 'KeyD'); bindTouch('t-up', 'KeyW'); bindTouch('t-down', 'KeyS');
+
+    let autoCruise = true;
+    document.getElementById('btn-auto').addEventListener('click', e => {
+      autoCruise = !autoCruise;
+      e.target.textContent = '自動巡航：' + (autoCruise ? '開' : '關');
+    });
+
+    let weatherMode = 0;
+    const weathers = ['晴晝', '黃昏', '夜霧'];
+    document.getElementById('btn-weather').addEventListener('click', e => {
+      weatherMode = (weatherMode + 1) % weathers.length;
+      e.target.textContent = '天氣：' + weathers[weatherMode];
+      sun.intensity = weatherMode === 0 ? 1.35 : (weatherMode === 1 ? 0.9 : 0.35);
+      sun.color.setHex(weatherMode === 1 ? 0xfdba74 : (weatherMode === 2 ? 0x60a5fa : 0xfff7ed));
+      hemi.intensity = weatherMode === 2 ? 0.35 : 0.9;
+    });
+
+    let distance = 0;
+    let speed = 16;
+    let carX = 0;
+
+    document.querySelectorAll('.season-dot').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const sIdx = Number(btn.dataset.s);
+        distance = sIdx * SEASON_LEN + 8;
+        car.position.z = -distance;
+        for (let i = 0; i < NUM_SEGMENTS; i++) {
+          populateSegment(segments[i], -distance + 12 - i * SEGMENT_LEN);
+        }
+      });
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      const accel = keys['KeyW'] || keys['ArrowUp'];
+      const brake = keys['KeyS'] || keys['ArrowDown'];
+      const left = keys['KeyA'] || keys['ArrowLeft'];
+      const right = keys['KeyD'] || keys['ArrowRight'];
+
+      if (accel) speed = Math.min(34, speed + 24 * dt);
+      else if (brake) speed = Math.max(0, speed - 32 * dt);
+      else if (autoCruise) speed += (16 - speed) * 2.5 * dt;
+      else speed = Math.max(0, speed - 12 * dt);
+
+      if (left) carX = Math.max(-2.1, carX - 5.5 * dt);
+      if (right) carX = Math.min(2.1, carX + 5.5 * dt);
+
+      distance += speed * dt;
+      car.position.set(carX, 0, -distance);
+      car.rotation.z = (left ? 0.06 : (right ? -0.06 : 0));
+      for (const w of wheels) w.rotation.x -= speed * dt * 1.4;
+
+      ground.position.z = -distance;
+      road.position.z = -distance;
+      sun.position.z = -distance + 14;
+      sun.target.position.set(0, 0, -distance);
+      sun.target.updateMatrixWorld();
+
+      // Recycle segments behind car & pop up segments ahead like origami pages
+      let minZ = Infinity;
+      for (const s of segments) minZ = Math.min(minZ, s.position.z);
+      for (const s of segments) {
+        if (s.position.z > car.position.z + 18) {
+          populateSegment(s, minZ - SEGMENT_LEN);
+          minZ -= SEGMENT_LEN;
+        }
+        const ahead = car.position.z - s.position.z; // positive when ahead
+        const targetFold = ahead < 44 ? 0 : -Math.PI / 2;
+        for (const p of s.userData.popups) {
+          p.rotation.x += (targetFold - p.rotation.x) * Math.min(1, dt * 6.5);
+        }
+      }
+
+      // Smoothly transition seasonal sky/ground colors
+      const seasonIdx = Math.floor(distance / SEASON_LEN) % SEASONS.length;
+      const curS = SEASONS[seasonIdx];
+      const targetSky = new THREE.Color(weatherMode === 2 ? 0x0f172a : curS.sky);
+      skyColor.lerp(targetSky, dt * 2.2);
+      scene.background.copy(skyColor);
+      scene.fog.color.copy(skyColor);
+      groundMat.color.lerp(new THREE.Color(curS.ground), dt * 2.2);
+      pMat.color.lerp(new THREE.Color(curS.particle), dt * 2.5);
+
+      document.getElementById('season-name').textContent = curS.name;
+      document.querySelectorAll('.season-dot').forEach((d, idx) => d.classList.toggle('active', idx === seasonIdx));
+      document.getElementById('dist-val').textContent = Math.floor(distance);
+      document.getElementById('spd-val').textContent = Math.round(speed * 3.2);
+
+      // Update particles around car
+      const posAttr = pGeo.getAttribute('position');
+      for (let i = 0; i < PCOUNT; i++) {
+        pArr[i * 3 + 1] -= (seasonIdx === 4 ? 2.8 : 1.6) * dt;
+        pArr[i * 3] += Math.sin(clock.elapsedTime + i) * 0.6 * dt;
+        if (pArr[i * 3 + 1] < 0) {
+          pArr[i * 3] = carX + (Math.random() - 0.5) * 38;
+          pArr[i * 3 + 1] = 14 + Math.random() * 4;
+          pArr[i * 3 + 2] = car.position.z - 15 - Math.random() * 55;
+        }
+      }
+      posAttr.needsUpdate = true;
+
+      // Follow camera
+      camera.position.lerp(new THREE.Vector3(carX * 0.55 + 4.2, 6.2, car.position.z + 11.5), Math.min(1, dt * 5));
+      camera.lookAt(carX * 0.4, 1.4, car.position.z - 12);
+
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>

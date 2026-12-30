@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Case 01｜九份雨夜空拍與阿妹茶樓</title>
+  <link rel="stylesheet" href="../shared/theme.css" />
+  <style>
+    body, html { width: 100%; height: 100%; overflow: hidden; }
+    #app { position: relative; width: 100%; height: calc(100vh - 53px); }
+    canvas { display: block; width: 100%; height: 100%; }
+    .hud {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      width: min(360px, calc(100vw - 32px));
+      padding: 16px;
+      z-index: 20;
+    }
+    .hud h2 { margin: 0 0 6px; font-size: 17px; }
+    .hud p { margin: 0 0 12px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .telemetry {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: #7dd3fc;
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 10px;
+    }
+    .video-modal {
+      position: absolute;
+      inset: 16px;
+      z-index: 30;
+      display: none;
+      flex-direction: column;
+      padding: 16px;
+      background: rgba(7, 11, 20, 0.96);
+    }
+    .video-modal.open { display: flex; }
+    .video-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 12px; }
+    .video-wrap { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; gap: 14px; }
+    video { max-width: 100%; max-height: 100%; border-radius: 12px; border: 1px solid var(--border); background: #000; }
+    .shots-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+    .shots-strip img { width: 100%; height: 76px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-btn" href="../index.html">← 返回 10 玩法總覽</a>
+      <span class="badge badge-tier1">CASE 01 · 九份空拍</span>
+      <span style="font-size:13px;color:var(--muted);">Blender + Gemini Omni + 串接模擬（即時 3D 無人機＋AI 縫合影片）</span>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-primary" id="btn-toggle-video">切換：AI 縫合空拍片 (MP4)</button>
+    </div>
+  </header>
+
+  <div id="app">
+    <div class="hud glass-panel">
+      <h2>九份山城雨夜航拍模擬</h2>
+      <p>模擬 Niramayo 作品：無人機沿著雨夜濕滑的豎崎路石階緩緩爬升，穿越紅燈籠街景與山霧，最終懸停於阿妹茶樓上方俯瞰基隆海灣。</p>
+      <div class="btn-row">
+        <button class="btn active" data-mode="auto">自動無人機空拍</button>
+        <button class="btn" data-mode="orbit">自由環繞模式</button>
+        <button class="btn" data-preset="alley">1. 雨夜巷口</button>
+        <button class="btn" data-preset="stairs">2. 豎崎路燈籠階</button>
+        <button class="btn" data-preset="amei">3. 阿妹茶樓全景</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="btn-rain-audio">開啟雨夜環境音</button>
+        <button class="btn" id="btn-rain-density">雨勢：中雨</button>
+      </div>
+      <div class="telemetry">
+        <div>ALT: <span id="tel-alt">18.4 m</span></div>
+        <div>HDG: <span id="tel-hdg">042°</span></div>
+        <div>RAIN: <span id="tel-rain">68%</span></div>
+        <div>SHOT: <span id="tel-shot">Approach</span></div>
+      </div>
+    </div>
+
+    <div class="video-modal glass-panel" id="video-modal">
+      <div class="video-head">
+        <div>
+          <strong style="font-size:16px;">AI 關鍵影格縫合版：九份雨夜空拍 30 秒成片 (1080p MP4)</strong>
+          <div style="font-size:12px;color:var(--muted);">由 Nano Banana 生成連續四段雨夜九份關鍵影格，並以 FFmpeg 合成無縫推軌運鏡與環境雨聲。</div>
+        </div>
+        <button class="btn" id="btn-close-video">返回即時 3D 航拍</button>
+      </div>
+      <div class="video-wrap">
+        <video id="aerial-video" controls playsinline preload="metadata" src="./jiufen_aerial.mp4"></video>
+      </div>
+      <div class="shots-strip" id="shots-strip">
+        <img src="./assets/shot_01_approach.jpg" alt="Shot 1" />
+        <img src="./assets/shot_02_rooftops.jpg" alt="Shot 2" />
+        <img src="./assets/shot_03_lantern_stairs.jpg" alt="Shot 3" />
+        <img src="./assets/shot_04_amei_teahouse.jpg" alt="Shot 4" />
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from '../shared/vendor/three.module.js';
+    import { OrbitControls } from '../shared/vendor/OrbitControls.js';
+
+    document.querySelectorAll('#shots-strip img').forEach(img => {
+      img.addEventListener('error', () => { img.style.display = 'none'; });
+    });
+
+    const container = document.getElementById('app');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x050811);
+    scene.fog = new THREE.FogExp2(0x070d1a, 0.022);
+
+    const camera = new THREE.PerspectiveCamera(54, container.clientWidth / container.clientHeight, 0.1, 300);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.enabled = false;
+    controls.target.set(0, 11, -6);
+
+    // Lights
+    scene.add(new THREE.AmbientLight(0x1b2b48, 0.9));
+    const moon = new THREE.DirectionalLight(0x5b7bb2, 0.85);
+    moon.position.set(-22, 36, 20);
+    moon.castShadow = true;
+    scene.add(moon);
+
+    // Distant ocean bay & harbor lights
+    const bayGeo = new THREE.PlaneGeometry(240, 140);
+    const bayMat = new THREE.MeshStandardMaterial({ color: 0x050c18, roughness: 0.18, metalness: 0.75 });
+    const bay = new THREE.Mesh(bayGeo, bayMat);
+    bay.rotation.x = -Math.PI / 2;
+    bay.position.set(0, -4, -68);
+    scene.add(bay);
+
+    const harborLightsGroup = new THREE.Group();
+    const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffc870 });
+    for (let i = 0; i < 90; i++) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.18, 6, 6), bulbMat);
+      m.position.set((Math.random() - 0.5) * 140, -3.5 + Math.random() * 1.4, -36 - Math.random() * 55);
+      harborLightsGroup.add(m);
+    }
+    scene.add(harborLightsGroup);
+
+    // Mountain ridge & wet stone staircase (Shuqi Road)
+    const hillMat = new THREE.MeshStandardMaterial({ color: 0x0d1522, roughness: 0.85 });
+    const mountain = new THREE.Mesh(new THREE.ConeGeometry(55, 38, 7), hillMat);
+    mountain.position.set(-22, 12, -26);
+    scene.add(mountain);
+    const mountain2 = new THREE.Mesh(new THREE.ConeGeometry(48, 34, 6), hillMat);
+    mountain2.position.set(28, 10, -24);
+    scene.add(mountain2);
+
+    const wetStoneMat = new THREE.MeshStandardMaterial({ color: 0x222936, roughness: 0.18, metalness: 0.32 });
+    const slateRoofMat = new THREE.MeshStandardMaterial({ color: 0x161c26, roughness: 0.22, metalness: 0.38 });
+    const darkWoodMat = new THREE.MeshStandardMaterial({ color: 0x3b2316, roughness: 0.65 });
+    const warmWindowMat = new THREE.MeshStandardMaterial({
+      color: 0xffb866, emissive: 0xff8c2a, emissiveIntensity: 1.5, roughness: 0.3
+    });
+    const redLanternMat = new THREE.MeshStandardMaterial({
+      color: 0xff2e2e, emissive: 0xff1e00, emissiveIntensity: 2.3, roughness: 0.35
+    });
+
+    const lanterns = [];
+    function addLantern(x, y, z, scale = 1) {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.26 * scale, 10, 10), redLanternMat);
+      body.scale.set(1, 1.35, 1);
+      g.add(body);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * scale, 0.16 * scale, 0.08 * scale, 8), darkWoodMat);
+      cap.position.y = 0.35 * scale;
+      g.add(cap);
+      g.position.set(x, y, z);
+      g.userData = { baseX: x, phase: Math.random() * Math.PI * 2 };
+      scene.add(g);
+      lanterns.push(g);
+    }
+
+    // Build 48 wet stair steps rising from z=24, y=0 up to z=-10, y=12
+    const stairGroup = new THREE.Group();
+    for (let i = 0; i < 48; i++) {
+      const t = i / 47;
+      const step = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.35, 0.9), wetStoneMat);
+      step.position.set(Math.sin(t * 2.2) * 0.8, t * 12, 24 - t * 34);
+      step.receiveShadow = true;
+      stairGroup.add(step);
+
+      // Hillside buildings flanking the stairs
+      if (i % 4 === 0 && i < 40) {
+        const y = t * 12;
+        const z = 24 - t * 34;
+        const sx = Math.sin(t * 2.2) * 0.8;
+        for (const side of [-1, 1]) {
+          const bw = 4.2 + (i % 3) * 0.8;
+          const bh = 3.6 + ((i * 7) % 4) * 0.7;
+          const bd = 4.0;
+          const bx = sx + side * (3.8 + bw * 0.45);
+          const house = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), darkWoodMat);
+          house.position.set(bx, y + bh * 0.5 - 0.5, z);
+          scene.add(house);
+          // Pitched wet slate roof
+          const roof = new THREE.Mesh(new THREE.ConeGeometry(bw * 0.8, 1.4, 4), slateRoofMat);
+          roof.rotation.y = Math.PI / 4;
+          roof.position.set(bx, y + bh + 0.15, z);
+          scene.add(roof);
+          // Glowing storefront window
+          const win = new THREE.Mesh(new THREE.PlaneGeometry(bw * 0.5, 1.1), warmWindowMat);
+          win.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
+          win.position.set(bx - side * (bw * 0.51), y + 1.1, z);
+          scene.add(win);
+          // Hanging lanterns along eaves
+          addLantern(sx + side * 2.25, y + 2.6, z + 0.8);
+          addLantern(sx + side * 2.25, y + 2.6, z - 0.8);
+        }
+      }
+    }
+    scene.add(stairGroup);
+
+    // Key point lights along the street
+    const streetLight1 = new THREE.PointLight(0xff5a2b, 14, 18);
+    streetLight1.position.set(0, 5.5, 12);
+    scene.add(streetLight1);
+    const streetLight2 = new THREE.PointLight(0xff7433, 18, 22);
+    streetLight2.position.set(0.5, 10.5, 0);
+    scene.add(streetLight2);
+
+    // Iconic A-Mei Tea House (阿妹茶樓) at top of stairs
+    const amei = new THREE.Group();
+    amei.position.set(3.2, 11.8, -11.5);
+    const tierSpecs = [
+      { w: 9.2, h: 3.4, d: 6.4, y: 1.7 },
+      { w: 8.2, h: 3.1, d: 5.6, y: 5.1 },
+      { w: 6.8, h: 2.8, d: 4.8, y: 8.2 },
+    ];
+    for (const [idx, tier] of tierSpecs.entries()) {
+      const box = new THREE.Mesh(new THREE.BoxGeometry(tier.w, tier.h, tier.d), darkWoodMat);
+      box.position.y = tier.y;
+      amei.add(box);
+      // Glowing warm interior bands
+      const glowBand = new THREE.Mesh(new THREE.BoxGeometry(tier.w + 0.08, tier.h * 0.42, tier.d + 0.08), warmWindowMat);
+      glowBand.position.y = tier.y + 0.15;
+      amei.add(glowBand);
+      // Upturned eaves
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(tier.w + 1.8, 0.35, tier.d + 1.6), slateRoofMat);
+      roof.position.y = tier.y + tier.h * 0.52;
+      amei.add(roof);
+      // Red lanterns wrapping front balcony
+      const count = 6 - idx;
+      for (let k = 0; k < count; k++) {
+        const lx = -tier.w * 0.42 + (k / (count - 1)) * tier.w * 0.84;
+        addLantern(amei.position.x + lx, amei.position.y + tier.y + 0.8, amei.position.z + tier.d * 0.5 + 0.65, 1.15);
+      }
+    }
+    const topPeak = new THREE.Mesh(new THREE.ConeGeometry(4.4, 2.4, 4), slateRoofMat);
+    topPeak.rotation.y = Math.PI / 4;
+    topPeak.position.y = 11.2;
+    amei.add(topPeak);
+    scene.add(amei);
+
+    const ameiLight = new THREE.PointLight(0xff6b2b, 35, 34);
+    ameiLight.position.set(3.2, 17, -6.5);
+    scene.add(ameiLight);
+
+    // Rain particle system
+    const RAIN_MAX = 3000;
+    const rainGeo = new THREE.BufferGeometry();
+    const rainPos = new Float32Array(RAIN_MAX * 6);
+    for (let i = 0; i < RAIN_MAX; i++) {
+      const rx = (Math.random() - 0.5) * 60;
+      const ry = Math.random() * 36;
+      const rz = -30 + Math.random() * 62;
+      rainPos[i * 6] = rx;
+      rainPos[i * 6 + 1] = ry;
+      rainPos[i * 6 + 2] = rz;
+      rainPos[i * 6 + 3] = rx - 0.08;
+      rainPos[i * 6 + 4] = ry - 0.85;
+      rainPos[i * 6 + 5] = rz;
+    }
+    rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+    const rainMat = new THREE.LineBasicMaterial({ color: 0x9ec5ff, transparent: true, opacity: 0.35 });
+    const rainLines = new THREE.LineSegments(rainGeo, rainMat);
+    scene.add(rainLines);
+
+    // Drone spline path
+    const droneCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-1.5, 4.5, 29),
+      new THREE.Vector3(0.4, 6.8, 17),
+      new THREE.Vector3(-0.6, 10.5, 5),
+      new THREE.Vector3(0.8, 15.2, -3.5),
+      new THREE.Vector3(4.5, 19.5, -2.5),
+      new THREE.Vector3(10.5, 22.5, -9.5),
+      new THREE.Vector3(4.0, 24.5, -21.0),
+      new THREE.Vector3(-6.5, 21.0, -14.0),
+    ], true);
+    const lookCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 4, 15),
+      new THREE.Vector3(0, 8, 2),
+      new THREE.Vector3(1.5, 12.5, -8),
+      new THREE.Vector3(3.2, 16.0, -11.5),
+      new THREE.Vector3(3.2, 16.5, -11.5),
+      new THREE.Vector3(2.8, 15.0, -12.0),
+      new THREE.Vector3(0.0, 9.0, -45.0),
+      new THREE.Vector3(2.5, 15.5, -11.5),
+    ], true);
+
+    let mode = 'auto';
+    let rainLevelIdx = 1;
+    const rainLevels = [
+      { label: '細雨', pct: '32%', count: 1000, opacity: 0.2 },
+      { label: '中雨', pct: '68%', count: 2200, opacity: 0.35 },
+      { label: '豪雨', pct: '96%', count: 3000, opacity: 0.52 },
+    ];
+
+    function setMode(m) {
+      mode = m;
+      controls.enabled = m !== 'auto';
+      document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+    }
+
+    document.querySelectorAll('[data-mode]').forEach(btn => {
+      btn.addEventListener('click', () => setMode(btn.dataset.mode));
+    });
+
+    const presets = {
+      alley: { pos: [0.2, 4.0, 24], target: [0.2, 7.5, 6] },
+      stairs: { pos: [-0.4, 11.5, 6.5], target: [2.2, 14.2, -9] },
+      amei: { pos: [8.5, 20.5, 2.0], target: [3.2, 16.0, -11.5] },
+    };
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setMode('orbit');
+        const p = presets[btn.dataset.preset];
+        camera.position.set(...p.pos);
+        controls.target.set(...p.target);
+        controls.update();
+      });
+    });
+
+    document.getElementById('btn-rain-density').addEventListener('click', e => {
+      rainLevelIdx = (rainLevelIdx + 1) % rainLevels.length;
+      const lvl = rainLevels[rainLevelIdx];
+      e.target.textContent = '雨勢：' + lvl.label;
+      rainMat.opacity = lvl.opacity;
+      rainGeo.setDrawRange(0, lvl.count * 2);
+      document.getElementById('tel-rain').textContent = lvl.pct;
+    });
+
+    // Procedural Web Audio rain & distant tea house ambience
+    let audioCtx = null, rainGain = null, audioOn = false;
+    document.getElementById('btn-rain-audio').addEventListener('click', e => {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const bufSize = audioCtx.sampleRate * 2;
+        const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < bufSize; i++) {
+          const white = Math.random() * 2 - 1;
+          data[i] = (lastOut + 0.04 * white) / 1.04;
+          lastOut = data[i];
+          data[i] *= 2.5;
+        }
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1100;
+        filter.Q.value = 0.7;
+        rainGain = audioCtx.createGain();
+        rainGain.gain.value = 0;
+        src.connect(filter);
+        filter.connect(rainGain);
+        rainGain.connect(audioCtx.destination);
+        src.start();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      audioOn = !audioOn;
+      rainGain.gain.setTargetAtTime(audioOn ? 0.35 : 0, audioCtx.currentTime, 0.25);
+      e.target.textContent = audioOn ? '靜音雨夜環境音' : '開啟雨夜環境音';
+      e.target.classList.toggle('active', audioOn);
+    });
+
+    // Video modal toggle
+    const modal = document.getElementById('video-modal');
+    const vid = document.getElementById('aerial-video');
+    document.getElementById('btn-toggle-video').addEventListener('click', () => {
+      modal.classList.add('open');
+      vid.play().catch(() => {});
+    });
+    document.getElementById('btn-close-video').addEventListener('click', () => {
+      vid.pause();
+      modal.classList.remove('open');
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
+
+      // Sway lanterns gently in mountain breeze
+      for (const l of lanterns) {
+        l.position.x = l.userData.baseX + Math.sin(elapsed * 2.1 + l.userData.phase) * 0.06;
+      }
+
+      // Fall rain
+      const posAttr = rainGeo.getAttribute('position');
+      const arr = posAttr.array;
+      for (let i = 0; i < RAIN_MAX; i++) {
+        const idx = i * 6;
+        arr[idx + 1] -= 28 * dt;
+        arr[idx + 4] -= 28 * dt;
+        if (arr[idx + 1] < -2) {
+          const rx = (Math.random() - 0.5) * 60;
+          const ry = 34 + Math.random() * 4;
+          const rz = -30 + Math.random() * 62;
+          arr[idx] = rx; arr[idx + 1] = ry; arr[idx + 2] = rz;
+          arr[idx + 3] = rx - 0.08; arr[idx + 4] = ry - 0.85; arr[idx + 5] = rz;
+        }
+      }
+      posAttr.needsUpdate = true;
+
+      if (mode === 'auto') {
+        const t = (elapsed * 0.036) % 1;
+        const pos = droneCurve.getPointAt(t);
+        const target = lookCurve.getPointAt(t);
+        camera.position.copy(pos);
+        camera.lookAt(target);
+        const shotNames = ['山城霧夜逼近', '濕滑石階低飛', '豎崎路紅燈籠', '阿妹茶樓全景', '基隆海灣遠眺'];
+        document.getElementById('tel-shot').textContent = shotNames[Math.min(4, Math.floor(t * 5))];
+      } else {
+        controls.update();
+      }
+
+      document.getElementById('tel-alt').textContent = (camera.position.y * 1.8).toFixed(1) + ' m';
+      const dir = new THREE.Vector3();
+      camera.getWorldDirection(dir);
+      const deg = ((Math.atan2(dir.x, -dir.z) * 180 / Math.PI) + 360) % 360;
+      document.getElementById('tel-hdg').textContent = String(Math.round(deg)).padStart(3, '0') + '°';
+
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>

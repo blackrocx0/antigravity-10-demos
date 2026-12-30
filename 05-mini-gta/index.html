@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Case 05｜在家版迷你 GTA（Neon City）</title>
+  <link rel="stylesheet" href="../shared/theme.css" />
+  <style>
+    body, html { width: 100%; height: 100%; overflow: hidden; }
+    #stage { position: relative; width: 100%; height: calc(100vh - 53px); }
+    canvas.webgl { display: block; width: 100%; height: 100%; }
+    .gta-hud-tl {
+      position: absolute; top: 16px; left: 16px; width: min(330px, calc(100vw - 32px)); padding: 14px 16px; z-index: 20;
+    }
+    .gta-hud-tr {
+      position: absolute; top: 16px; right: 16px; z-index: 20; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    #radar { width: 170px; height: 170px; border-radius: 50%; border: 2px solid rgba(56, 189, 248, 0.55); background: #07101f; display: block; }
+    .cash { font-family: var(--font-mono); font-size: 22px; font-weight: 800; color: #4ade80; }
+    .stars { font-size: 20px; letter-spacing: 3px; color: #fbbf24; }
+    .action-bar { position: absolute; bottom: 18px; left: 16px; z-index: 25; display: flex; gap: 8px; flex-wrap: wrap; }
+    .toast {
+      position: absolute; top: 20px; left: 50%; transform: translateX(-50%);
+      padding: 8px 18px; border-radius: 999px; background: rgba(16, 185, 129, 0.92); color: #052e16;
+      font-weight: 800; font-size: 14px; z-index: 30; opacity: 0; transition: opacity 0.25s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-btn" href="../index.html">← 返回 10 玩法總覽</a>
+      <span class="badge badge-tier2">CASE 05 · 在家版 GTA</span>
+      <span style="font-size:13px;color:var(--muted);">徒步奔跑動畫 + 搶車飄移 + 警星追逐 + 配送任務 + Web Audio 音效</span>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn" id="btn-sfx">開啟遊戲音效</button>
+      <button class="btn" id="btn-tod">切換日/夜</button>
+    </div>
+  </header>
+
+  <div id="stage">
+    <div class="toast" id="toast">任務完成！+$250</div>
+
+    <div class="gta-hud-tl glass-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span class="cash" id="cash-val">$500</span>
+        <span class="stars" id="stars-val">☆☆☆☆☆</span>
+      </div>
+      <div style="font-size:12.5px;color:#e2e8f0;margin-bottom:8px;">
+        狀態：<strong id="mode-val">徒步探索中</strong> ｜ 任務距離：<strong id="mission-dist">--</strong> m
+      </div>
+      <p style="margin:0;font-size:12px;color:var(--muted);line-height:1.55;">
+        <b>WASD / 方向鍵</b> 移動或駕駛 ｜ <b>Shift</b> 衝刺/氮氣<br/>
+        靠近車輛按 <b>F / E</b> 上車或下車 ｜ <b>H</b> 按喇叭 ｜ <b>Space</b> 甩尾手煞
+      </p>
+    </div>
+
+    <div class="gta-hud-tr glass-panel">
+      <canvas id="radar" width="170" height="170"></canvas>
+      <div style="font-size:11px;color:var(--muted);">金圈＝配送任務點 ｜ 紅藍＝警車</div>
+    </div>
+
+    <div class="action-bar">
+      <button class="btn btn-primary" id="btn-enter-car">上車 / 下車 (F)</button>
+      <button class="btn" id="btn-horn">按喇叭 (H)</button>
+      <button class="btn btn-warn" id="btn-clear-stars">消除通緝 (-$200)</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from '../shared/vendor/three.module.js';
+
+    const container = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b1120);
+    scene.fog = new THREE.Fog(0x0b1120, 55, 165);
+
+    const camera = new THREE.PerspectiveCamera(56, container.clientWidth / container.clientHeight, 0.1, 260);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.domElement.className = 'webgl';
+    container.appendChild(renderer.domElement);
+
+    const hemi = new THREE.HemisphereLight(0x93c5fd, 0x1e293b, 0.7);
+    scene.add(hemi);
+    const sun = new THREE.DirectionalLight(0xfff1d6, 1.1);
+    sun.position.set(45, 70, 35);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -80; sun.shadow.camera.right = 80;
+    sun.shadow.camera.top = 80; sun.shadow.camera.bottom = -80;
+    scene.add(sun);
+
+    // City grid: roads at x/z = -48, -16, 16, 48 (width 10), blocks between them
+    const CITY_R = 72;
+    const asphaltMat = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.85 });
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), asphaltMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    const ROAD_LINES = [-48, -16, 16, 48];
+    const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.9 });
+    const buildingPalette = [0x1e293b, 0x334155, 0x312e81, 0x3f3f46, 0x1e3a5f];
+    const neonColors = [0x38bdf8, 0xf43f5e, 0xa855f7, 0x10b981, 0xf59e0b];
+
+    const colliders = [];
+    const BLOCK_CENTERS = [-64, -32, 0, 32, 64];
+    for (const bx of BLOCK_CENTERS) {
+      for (const bz of BLOCK_CENTERS) {
+        // Sidewalk pad (21x21)
+        const pad = new THREE.Mesh(new THREE.BoxGeometry(21, 0.24, 21), sidewalkMat);
+        pad.position.set(bx, 0.12, bz);
+        pad.receiveShadow = true;
+        scene.add(pad);
+
+        // Building
+        const bw = 13 + ((Math.abs(bx + bz) * 3) % 4);
+        const bd = 13 + ((Math.abs(bx * 2 - bz) * 5) % 4);
+        const bh = 8 + ((Math.abs(bx * 7 + bz * 11)) % 18);
+        const bMat = new THREE.MeshStandardMaterial({
+          color: buildingPalette[Math.abs(bx + bz) % buildingPalette.length],
+          roughness: 0.72,
+        });
+        const bldg = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), bMat);
+        bldg.position.set(bx, bh / 2 + 0.24, bz);
+        bldg.castShadow = true; bldg.receiveShadow = true;
+        scene.add(bldg);
+        colliders.push({ x: bx, z: bz, hw: bw / 2 + 0.8, hd: bd / 2 + 0.8 });
+
+        // Neon storefront strip
+        const ncol = neonColors[Math.abs(bx * 3 + bz) % neonColors.length];
+        const neon = new THREE.Mesh(
+          new THREE.BoxGeometry(bw + 0.3, 0.38, bd + 0.3),
+          new THREE.MeshBasicMaterial({ color: ncol })
+        );
+        neon.position.set(bx, 3.2, bz);
+        scene.add(neon);
+      }
+    }
+
+    // Road lane dashes
+    const dashMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+    for (const rx of ROAD_LINES) {
+      for (let z = -70; z <= 70; z += 8) {
+        const d = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 3.5), dashMat);
+        d.rotation.x = -Math.PI / 2;
+        d.position.set(rx, 0.03, z);
+        scene.add(d);
+      }
+    }
+    for (const rz of ROAD_LINES) {
+      for (let x = -70; x <= 70; x += 8) {
+        const d = new THREE.Mesh(new THREE.PlaneGeometry(3.5, 0.28), dashMat);
+        d.rotation.x = -Math.PI / 2;
+        d.position.set(x, 0.03, rz);
+        scene.add(d);
+      }
+    }
+
+    // Articulated Player Character (with natural leg/arm running animation!)
+    const playerMesh = new THREE.Group();
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xfdba74 });
+    const jacketMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e });
+    const pantsMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
+
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.82, 0.36), jacketMat);
+    torso.position.y = 1.15; torso.castShadow = true; playerMesh.add(torso);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 12), skinMat);
+    head.position.y = 1.82; head.castShadow = true; playerMesh.add(head);
+
+    function makeLimb(w, h, d, mat, x, y) {
+      const piv = new THREE.Group();
+      piv.position.set(x, y, 0);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.y = -h / 2;
+      m.castShadow = true;
+      piv.add(m);
+      playerMesh.add(piv);
+      return piv;
+    }
+    const legL = makeLimb(0.24, 0.72, 0.26, pantsMat, -0.17, 0.74);
+    const legR = makeLimb(0.24, 0.72, 0.26, pantsMat, 0.17, 0.74);
+    const armL = makeLimb(0.2, 0.65, 0.22, jacketMat, -0.44, 1.48);
+    const armR = makeLimb(0.2, 0.65, 0.22, jacketMat, 0.44, 1.48);
+    playerMesh.position.set(16, 0, 12);
+    scene.add(playerMesh);
+
+    // Vehicles (Player-stealable + AI traffic + Police cruisers)
+    const cars = [];
+    function spawnCar(x, z, colorHex, isPolice = false, heading = 0) {
+      const g = new THREE.Group();
+      const bodyMat = new THREE.MeshStandardMaterial({ color: isPolice ? 0x0f172a : colorHex, roughness: 0.35, metalness: 0.45 });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.75, 4.2), bodyMat);
+      body.position.y = 0.62; body.castShadow = true; g.add(body);
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.62, 2.2), new THREE.MeshStandardMaterial({ color: isPolice ? 0xffffff : colorHex, roughness: 0.3 }));
+      roof.position.set(0, 1.25, -0.15); roof.castShadow = true; g.add(roof);
+
+      // Headlights
+      const hlMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+      for (const sx of [-0.68, 0.68]) {
+        const hl = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 0.08), hlMat);
+        hl.position.set(sx, 0.68, -2.12);
+        g.add(hl);
+      }
+
+      let sirenMeshL = null, sirenMeshR = null;
+      if (isPolice) {
+        sirenMeshL = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.18, 0.26), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+        sirenMeshL.position.set(-0.32, 1.66, -0.1);
+        g.add(sirenMeshL);
+        sirenMeshR = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.18, 0.26), new THREE.MeshBasicMaterial({ color: 0x3b82f6 }));
+        sirenMeshR.position.set(0.32, 1.66, -0.1);
+        g.add(sirenMeshR);
+      }
+
+      g.position.set(x, 0, z);
+      g.rotation.y = heading;
+      scene.add(g);
+      const carObj = { mesh: g, speed: isPolice ? 12 : 10, heading, isPolice, ai: true, sirenMeshL, sirenMeshR };
+      cars.push(carObj);
+      return carObj;
+    }
+
+    spawnCar(13.2, 18, 0xef4444, false, 0);
+    spawnCar(-16, 8, 0x38bdf8, false, Math.PI / 2);
+    spawnCar(16, -24, 0xf59e0b, false, Math.PI);
+    spawnCar(-48, -16, 0x10b981, false, -Math.PI / 2);
+    spawnCar(48, 16, 0xa855f7, false, 0);
+    spawnCar(-16, -48, 0x000000, true, 0);
+    spawnCar(48, -16, 0x000000, true, Math.PI);
+
+    // Pedestrians
+    const peds = [];
+    for (let i = 0; i < 16; i++) {
+      const p = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.9, 4, 8), new THREE.MeshStandardMaterial({ color: neonColors[i % neonColors.length] }));
+      const rx = ROAD_LINES[i % 4] + (i % 2 === 0 ? 5.6 : -5.6);
+      const rz = -55 + i * 7;
+      p.position.set(rx, 0.7, rz);
+      p.userData = { dir: i % 2 === 0 ? 1 : -1, axis: i % 3 === 0 ? 'x' : 'z' };
+      scene.add(p);
+      peds.push(p);
+    }
+
+    // Delivery mission beacon
+    const beaconRing = new THREE.Mesh(
+      new THREE.TorusGeometry(2.2, 0.16, 10, 32),
+      new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+    );
+    beaconRing.rotation.x = Math.PI / 2;
+    const beaconBeam = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.1, 1.5, 16, 16, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.28, side: THREE.DoubleSide })
+    );
+    beaconBeam.position.y = 8;
+    const missionMarker = new THREE.Group();
+    missionMarker.add(beaconRing);
+    missionMarker.add(beaconBeam);
+    scene.add(missionMarker);
+
+    function pickNewMission() {
+      const rx = ROAD_LINES[Math.floor(Math.random() * ROAD_LINES.length)];
+      const rz = ROAD_LINES[Math.floor(Math.random() * ROAD_LINES.length)];
+      missionMarker.position.set(rx, 0.15, rz);
+    }
+    pickNewMission();
+
+    // Game state
+    let cash = 500;
+    let wantedStars = 0;
+    let currentCar = null;
+    let playerYaw = 0;
+    let runPhase = 0;
+    let dayMode = false;
+
+    const keys = {};
+    window.addEventListener('keydown', e => {
+      keys[e.code] = true;
+      if (e.code === 'KeyF' || e.code === 'KeyE') toggleVehicle();
+      if (e.code === 'KeyH') playHorn();
+    });
+    window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // Procedural Web Audio SFX
+    let audioCtx = null, sfxOn = false, engineOsc = null, engineGain = null;
+    function ensureAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        engineOsc = audioCtx.createOscillator();
+        engineOsc.type = 'sawtooth';
+        engineOsc.frequency.value = 55;
+        const filt = audioCtx.createBiquadFilter();
+        filt.type = 'lowpass';
+        filt.frequency.value = 260;
+        engineGain = audioCtx.createGain();
+        engineGain.gain.value = 0;
+        engineOsc.connect(filt); filt.connect(engineGain); engineGain.connect(audioCtx.destination);
+        engineOsc.start();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    function playChime(freq = 780) {
+      if (!sfxOn || !audioCtx) return;
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(freq * 1.5, audioCtx.currentTime + 0.16);
+      g.gain.setValueAtTime(0.14, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + 0.26);
+    }
+    function playHorn() {
+      if (!sfxOn || !audioCtx) return;
+      for (const f of [340, 425]) {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'triangle'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.22);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + 0.24);
+      }
+    }
+
+    document.getElementById('btn-sfx').addEventListener('click', e => {
+      ensureAudio();
+      sfxOn = !sfxOn;
+      e.target.textContent = sfxOn ? '靜音遊戲音效' : '開啟遊戲音效';
+      e.target.classList.toggle('active', sfxOn);
+      if (!sfxOn && engineGain) engineGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
+    });
+
+    document.getElementById('btn-tod').addEventListener('click', e => {
+      dayMode = !dayMode;
+      const bg = dayMode ? 0x93c5fd : 0x0b1120;
+      scene.background.setHex(bg);
+      scene.fog.color.setHex(bg);
+      sun.intensity = dayMode ? 1.7 : 1.05;
+      hemi.intensity = dayMode ? 1.0 : 0.6;
+      e.target.classList.toggle('active', dayMode);
+    });
+
+    function toggleVehicle() {
+      if (currentCar) {
+        // Exit vehicle
+        playerMesh.position.set(
+          currentCar.mesh.position.x + Math.cos(currentCar.heading) * 2.1,
+          0,
+          currentCar.mesh.position.z - Math.sin(currentCar.heading) * 2.1
+        );
+        playerMesh.visible = true;
+        currentCar.ai = false;
+        currentCar = null;
+        document.getElementById('mode-val').textContent = '徒步探索中';
+        return;
+      }
+      // Find nearest vehicle within 4.5m
+      let best = null, bestD = 4.6;
+      for (const c of cars) {
+        const d = c.mesh.position.distanceTo(playerMesh.position);
+        if (d < bestD) { bestD = d; best = c; }
+      }
+      if (best) {
+        currentCar = best;
+        currentCar.ai = false;
+        currentCar.speed = 0;
+        playerMesh.visible = false;
+        if (best.isPolice && wantedStars < 2) wantedStars = 2;
+        document.getElementById('mode-val').textContent = best.isPolice ? '駕駛警車巡邏車' : '駕駛街頭跑車';
+        playHorn();
+      } else {
+        showToast('附近沒有車輛，請靠近一點再按 F');
+      }
+    }
+
+    document.getElementById('btn-enter-car').addEventListener('click', toggleVehicle);
+    document.getElementById('btn-horn').addEventListener('click', playHorn);
+    document.getElementById('btn-clear-stars').addEventListener('click', () => {
+      if (wantedStars > 0 && cash >= 200) {
+        cash -= 200; wantedStars = 0; showToast('通緝已解除！');
+      }
+    });
+
+    function hitsBuilding(nx, nz, radius = 1.2) {
+      if (Math.abs(nx) > CITY_R || Math.abs(nz) > CITY_R) return true;
+      for (const b of colliders) {
+        if (Math.abs(nx - b.x) < b.hw + radius && Math.abs(nz - b.z) < b.hd + radius) return true;
+      }
+      return false;
+    }
+
+    const radar = document.getElementById('radar');
+    const rctx = radar.getContext('2d');
+    function drawRadar(px, pz) {
+      rctx.fillStyle = '#07101f';
+      rctx.fillRect(0, 0, 170, 170);
+      rctx.strokeStyle = 'rgba(56,189,248,0.2)';
+      for (const r of ROAD_LINES) {
+        const rx = 85 + (r - px) * 1.1;
+        const rz = 85 + (r - pz) * 1.1;
+        rctx.beginPath(); rctx.moveTo(rx, 0); rctx.lineTo(rx, 170); rctx.stroke();
+        rctx.beginPath(); rctx.moveTo(0, rz); rctx.lineTo(170, rz); rctx.stroke();
+      }
+      // Mission target
+      const mx = 85 + (missionMarker.position.x - px) * 1.1;
+      const mz = 85 + (missionMarker.position.z - pz) * 1.1;
+      rctx.fillStyle = '#fbbf24';
+      rctx.beginPath(); rctx.arc(Math.max(10, Math.min(160, mx)), Math.max(10, Math.min(160, mz)), 5, 0, Math.PI * 2); rctx.fill();
+
+      for (const c of cars) {
+        if (c === currentCar) continue;
+        const cx = 85 + (c.mesh.position.x - px) * 1.1;
+        const cz = 85 + (c.mesh.position.z - pz) * 1.1;
+        rctx.fillStyle = c.isPolice ? '#ef4444' : '#38bdf8';
+        rctx.fillRect(cx - 2.5, cz - 2.5, 5, 5);
+      }
+      rctx.fillStyle = '#4ade80';
+      rctx.beginPath(); rctx.arc(85, 85, 4.5, 0, Math.PI * 2); rctx.fill();
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+
+      const fwd = (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0);
+      const turn = (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0) - (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0);
+      const sprint = keys['ShiftLeft'] || keys['ShiftRight'];
+
+      let px, pz;
+      if (currentCar) {
+        const maxSpd = sprint ? 36 : 26;
+        if (fwd > 0) currentCar.speed = Math.min(maxSpd, currentCar.speed + 22 * dt);
+        else if (fwd < 0) currentCar.speed = Math.max(-12, currentCar.speed - 28 * dt);
+        else currentCar.speed *= Math.pow(0.35, dt);
+
+        const steerRate = (keys['Space'] ? 3.4 : 2.3) * (Math.abs(currentCar.speed) > 1.2 ? 1 : 0.25);
+        const steerSign = currentCar.speed >= 0 ? 1 : -1;
+        currentCar.heading += turn * steerRate * steerSign * dt;
+
+        const vx = -Math.sin(currentCar.heading) * currentCar.speed * dt;
+        const vz = -Math.cos(currentCar.heading) * currentCar.speed * dt;
+        const nx = currentCar.mesh.position.x + vx;
+        const nz = currentCar.mesh.position.z + vz;
+        if (!hitsBuilding(nx, nz, 1.5)) {
+          currentCar.mesh.position.set(nx, 0, nz);
+        } else {
+          currentCar.speed *= -0.35;
+        }
+        currentCar.mesh.rotation.y = currentCar.heading;
+        px = currentCar.mesh.position.x; pz = currentCar.mesh.position.z;
+
+        const camDist = 11.5;
+        camera.position.lerp(new THREE.Vector3(px + Math.sin(currentCar.heading) * camDist, 6.2, pz + Math.cos(currentCar.heading) * camDist), Math.min(1, dt * 6));
+        camera.lookAt(px, 1.2, pz);
+
+        if (sfxOn && engineOsc && engineGain) {
+          engineOsc.frequency.setTargetAtTime(55 + Math.abs(currentCar.speed) * 4.2, audioCtx.currentTime, 0.05);
+          engineGain.gain.setTargetAtTime(0.05, audioCtx.currentTime, 0.05);
+        }
+      } else {
+        if (sfxOn && engineGain) engineGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
+        playerYaw += turn * 2.8 * dt;
+        const moveSpd = (sprint ? 11.5 : 6.4) * dt;
+        const nx = playerMesh.position.x - Math.sin(playerYaw) * fwd * moveSpd;
+        const nz = playerMesh.position.z - Math.cos(playerYaw) * fwd * moveSpd;
+        if (!hitsBuilding(nx, nz, 0.6)) {
+          playerMesh.position.x = nx; playerMesh.position.z = nz;
+        }
+        playerMesh.rotation.y = playerYaw;
+        // Realistic limb running animation
+        if (Math.abs(fwd) > 0) {
+          runPhase += dt * (sprint ? 15 : 9.5) * Math.sign(fwd);
+          const swing = Math.sin(runPhase) * (sprint ? 0.85 : 0.55);
+          legL.rotation.x = swing; legR.rotation.x = -swing;
+          armL.rotation.x = -swing * 0.8; armR.rotation.x = swing * 0.8;
+          playerMesh.position.y = Math.abs(Math.cos(runPhase)) * (sprint ? 0.14 : 0.06);
+        } else {
+          legL.rotation.x *= 0.8; legR.rotation.x *= 0.8;
+          armL.rotation.x *= 0.8; armR.rotation.x *= 0.8;
+          playerMesh.position.y = 0;
+        }
+        px = playerMesh.position.x; pz = playerMesh.position.z;
+        camera.position.lerp(new THREE.Vector3(px + Math.sin(playerYaw) * 8.5, 5.0, pz + Math.cos(playerYaw) * 8.5), Math.min(1, dt * 6));
+        camera.lookAt(px, 1.5, pz);
+      }
+
+      // Update AI traffic & police cars
+      for (const c of cars) {
+        if (c === currentCar) continue;
+        if (c.isPolice) {
+          const flash = Math.floor(t * 8) % 2 === 0;
+          c.sirenMeshL.material.color.setHex(wantedStars > 0 ? (flash ? 0xff0000 : 0x330000) : 0x660000);
+          c.sirenMeshR.material.color.setHex(wantedStars > 0 ? (!flash ? 0x0066ff : 0x001133) : 0x001155);
+        }
+        if (c.ai) {
+          if (c.isPolice && wantedStars > 0) {
+            // Chase player along grid
+            const desiredYaw = Math.atan2(-(px - c.mesh.position.x), -(pz - c.mesh.position.z));
+            c.heading = desiredYaw;
+            c.speed = 15 + wantedStars * 2.5;
+          }
+          const nx = c.mesh.position.x - Math.sin(c.heading) * c.speed * dt;
+          const nz = c.mesh.position.z - Math.cos(c.heading) * c.speed * dt;
+          if (!hitsBuilding(nx, nz, 1.4)) {
+            c.mesh.position.set(nx, 0, nz);
+          } else {
+            c.heading += Math.PI / 2;
+          }
+          c.mesh.rotation.y = c.heading;
+        }
+        // Collision check with player car
+        if (currentCar) {
+          const d = c.mesh.position.distanceTo(currentCar.mesh.position);
+          if (d < 3.1 && Math.abs(currentCar.speed) > 8) {
+            wantedStars = Math.min(5, wantedStars + 1);
+            currentCar.speed *= -0.4;
+            playChime(240);
+          }
+        }
+      }
+
+      // Update pedestrians
+      for (const p of peds) {
+        if (p.userData.axis === 'z') {
+          p.position.z += p.userData.dir * 2.2 * dt;
+          if (Math.abs(p.position.z) > 66) p.userData.dir *= -1;
+        } else {
+          p.position.x += p.userData.dir * 2.2 * dt;
+          if (Math.abs(p.position.x) > 66) p.userData.dir *= -1;
+        }
+      }
+
+      // Check delivery mission completion
+      const mDist = Math.hypot(px - missionMarker.position.x, pz - missionMarker.position.z);
+      document.getElementById('mission-dist').textContent = Math.round(mDist);
+      if (mDist < 3.6) {
+        cash += 250;
+        pickNewMission();
+        playChime(780);
+        showToast('配送任務完成！賞金 +$250');
+      }
+      beaconRing.scale.setScalar(1 + Math.sin(t * 4) * 0.08);
+
+      document.getElementById('cash-val').textContent = '$' + cash;
+      document.getElementById('stars-val').textContent = '★'.repeat(wantedStars) + '☆'.repeat(5 - wantedStars);
+
+      drawRadar(px, pz);
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>

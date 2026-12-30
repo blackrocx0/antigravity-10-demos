@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Case 10｜帶隊跑測試：只報喜 vs 好壞消息都要報</title>
+  <link rel="stylesheet" href="../shared/theme.css" />
+  <style>
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 24px 20px 60px; }
+    .panel { padding: 20px; margin-bottom: 18px; }
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 900px) { .compare-grid { grid-template-columns: 1fr; } }
+    .biased-box {
+      padding: 16px; border-radius: 12px; background: rgba(16, 185, 129, 0.08);
+      border: 1px dashed rgba(16, 185, 129, 0.45);
+    }
+    .honest-box {
+      padding: 16px; border-radius: 12px; background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+    .item { padding: 10px 12px; border-radius: 9px; background: rgba(2,6,23,0.55); border: 1px solid var(--border); margin-bottom: 8px; font-size: 13px; }
+    .sev-ERROR { color: #fca5a5; border-color: rgba(239,68,68,0.45); }
+    .sev-WARNING { color: #fde68a; border-color: rgba(245,158,11,0.45); }
+    .sev-LIMITATION { color: #93c5fd; border-color: rgba(56,189,248,0.45); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-btn" href="../index.html">← 返回 10 玩法總覽</a>
+      <span class="badge badge-tier3">CASE 10 · 誠實測試與額度</span>
+      <span style="font-size:13px;color:var(--muted);">Remek Kinas 實戰經驗：「好消息、壞消息都要報」＋大案額度估算器</span>
+    </div>
+    <button class="btn btn-primary" id="btn-rerun">即時重跑全站測試</button>
+  </header>
+
+  <main class="wrap">
+    <section class="glass-panel panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div>
+          <h2 style="margin:0 0 4px;">AI 報喜偏誤對比（即時測試實跑數據）</h2>
+          <div style="font-size:12.5px;color:var(--muted);" id="run-ts">載入中…</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <span class="badge badge-tier3" id="cnt-good">好消息：-</span>
+          <span class="badge" style="color:#fde68a;border-color:rgba(245,158,11,0.45);" id="cnt-bad">壞消息 / 限制：-</span>
+        </div>
+      </div>
+
+      <div class="compare-grid">
+        <div class="biased-box">
+          <h3 style="margin:0 0 8px;color:#6ee7b7;">❌ 只報喜的 AI 摘要（預設行為風險）</h3>
+          <p id="opt-summary" style="font-size:13.5px;line-height:1.65;color:#cbd5e1;margin:0;"></p>
+        </div>
+        <div class="honest-box">
+          <h3 style="margin:0 0 8px;color:#fde68a;">✅ 加入「好消息、壞消息都要報」之後</h3>
+          <p style="font-size:13.5px;line-height:1.65;color:#e2e8f0;margin:0;">
+            下方強制將每一項通過驗證與每一個真實限制、缺少的本機工具、未連線的外部服務與待修風險全部攤開，讓你看清楚成品真正的完成邊界。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <div class="compare-grid">
+      <section class="glass-panel panel">
+        <h3 style="margin:0 0 12px;color:#6ee7b7;">好消息（實際驗證通過）</h3>
+        <div id="good-list"></div>
+      </section>
+      <section class="glass-panel panel">
+        <h3 style="margin:0 0 12px;color:#fde68a;">壞消息與誠實限制（絕不隱瞞）</h3>
+        <div id="bad-list"></div>
+      </section>
+    </div>
+
+    <section class="glass-panel panel">
+      <h2 style="margin:0 0 8px;">交活第三句：大案開工前・額度與範圍估算器</h2>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 14px;">
+        影片中提到像「在家版 GTA」這種大型遊戲一天可能消耗 Ultra 方案一週額度的 15%–20%。在派出一整隊 Swarm 前先估算作業量：
+      </p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;">
+        <div>
+          <label style="font-size:12.5px;color:#cbd5e1;display:block;margin-bottom:6px;">專案類型</label>
+          <select id="q-type" style="width:100%;padding:9px;border-radius:8px;background:#020617;color:#f1f5f9;border:1px solid var(--border);">
+            <option value="1">單一工具 / 網頁腳本 (如電子報)</option>
+            <option value="2">多步驟資料夾體檢 / 自動審查</option>
+            <option value="3">完整 3D 遊戲 / 多場景動畫 (如 GTA)</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12.5px;color:#cbd5e1;display:block;margin-bottom:6px;">同時派出 Swarm 代理數：<strong id="q-agents-lbl">3</strong></label>
+          <input type="range" id="q-agents" min="1" max="8" value="3" style="width:100%;accent-color:#38bdf8;" />
+        </div>
+        <div>
+          <label style="font-size:12.5px;color:#cbd5e1;display:block;margin-bottom:6px;">來回迭代輪數：<strong id="q-rounds-lbl">4</strong></label>
+          <input type="range" id="q-rounds" min="1" max="12" value="4" style="width:100%;accent-color:#a855f7;" />
+        </div>
+      </div>
+      <div id="q-result" style="margin-top:14px;padding:12px 14px;border-radius:10px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.3);font-size:13.5px;"></div>
+    </section>
+  </main>
+
+  <script src="../shared/demo-api.js"></script>
+  <script>
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+    function renderReport(d) {
+      document.getElementById('run-ts').textContent = '最近實測時間：' + (d.generated_at || '');
+      document.getElementById('cnt-good').textContent = '好消息：' + (d.good_news || []).length;
+      document.getElementById('cnt-bad').textContent = '壞消息 / 限制：' + (d.bad_news || []).length;
+      document.getElementById('opt-summary').textContent = d.optimistic_ai_summary || '';
+
+      document.getElementById('good-list').innerHTML = (d.good_news || []).map(g => `
+        <div class="item">
+          <div style="display:flex;justify-content:space-between;"><strong>✅ ${esc(g.check)}</strong><span>${g.ms != null ? g.ms + ' ms' : ''}</span></div>
+          <div style="color:var(--muted);margin-top:3px;">${esc(g.detail)}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('bad-list').innerHTML = (d.bad_news || []).map(b => `
+        <div class="item">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <strong>⚠️ ${esc(b.check)}</strong>
+            <span class="badge sev-${esc(b.severity)}">${esc(b.severity)}</span>
+          </div>
+          <div style="color:#cbd5e1;margin-top:4px;line-height:1.5;">${esc(b.detail)}</div>
+        </div>
+      `).join('');
+    }
+
+    async function loadLatest() {
+      const r = await AntigravityApi.apiFetch('/api/tests/latest');
+      if (r.ok) renderReport(await r.json());
+    }
+
+    document.getElementById('btn-rerun').addEventListener('click', async e => {
+      e.target.textContent = '測試執行中…';
+      e.target.disabled = true;
+      try {
+        const r = await AntigravityApi.apiFetch('/api/tests/run', { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' });
+        if (r.ok) renderReport(await r.json());
+      } finally {
+        e.target.textContent = '即時重跑全站測試';
+        e.target.disabled = false;
+      }
+    });
+
+    function calcQuota() {
+      const mult = Number(document.getElementById('q-type').value);
+      const agents = Number(document.getElementById('q-agents').value);
+      const rounds = Number(document.getElementById('q-rounds').value);
+      document.getElementById('q-agents-lbl').textContent = agents;
+      document.getElementById('q-rounds-lbl').textContent = rounds;
+      const pct = Math.min(100, Math.round(mult * agents * rounds * 0.75));
+      const advice = pct > 35
+        ? '高消耗警告：建議拆成小里程碑，先請 AI 交架構與審查報告，確認方向再讓 Swarm 分工平行跑。'
+        : '額度安全範圍：可直接交由單次執行或小型 Swarm 處理。';
+      document.getElementById('q-result').innerHTML = `預估消耗 5 小時滾動額度約 <strong>${pct}%</strong>（或週額度約 <strong>${Math.round(pct * 0.25)}%</strong>）— ${advice}`;
+    }
+    ['q-type', 'q-agents', 'q-rounds'].forEach(id => document.getElementById(id).addEventListener('input', calcQuota));
+    calcQuota();
+    loadLatest();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1987 @@
+{
+  "target": "sample120",
+  "root_path": "模擬多媒體資料庫 (120 個專案)",
+  "project_count": 120,
+  "total_files": 596,
+  "total_size_mb": 0.05,
+  "by_category": {
+    "video": 120,
+    "image": 129,
+    "audio": 120,
+    "code": 120,
+    "docs": 90,
+    "other": 17
+  },
+  "anomalies_summary": {
+    "missing_readme": 30,
+    "messy_names": 26,
+    "large_binaries": 0,
+    "empty_dirs": 10,
+    "temp_files": 17
+  },
+  "projects": [
+    {
+      "name": "proj_001_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_002_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_003_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_004_video_campaign",
+      "file_count": 4,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "缺少 README 說明文件"
+      ]
+    },
+    {
+      "name": "proj_005 final copy",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "資料夾命名不規範 (含空白或暫存命名)"
+      ]
+    },
+    {
+      "name": "proj_006_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_007_video_campaign",
+      "file_count": 6,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 1
+      },
+      "health": "warn",
+      "issues": [
+        "疑似暫存/重複命名檔案: draft_final_v2_final.tmp"
+      ]
+    },
+    {
+      "name": "proj_008_video_campaign",
+      "file_count": 4,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "缺少 README 說明文件"
+      ]
+    },
+    {
+      "name": "proj_009 未命名 副本",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "資料夾命名不規範 (含空白或暫存命名)"
+      ]
+    },
+    {
+      "name": "proj_010_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_011_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "空資料夾: empty_exports"
+      ]
+    },
+    {
+      "name": "proj_012_video_campaign",
+      "file_count": 4,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "缺少 README 說明文件"
+      ]
+    },
+    {
+      "name": "proj_013_video_campaign",
+      "file_count": 6,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 2,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "同名檔案出現在多處: hero_013.png"
+      ]
+    },
+    {
+      "name": "proj_014 final copy",
+      "file_count": 6,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 1
+      },
+      "health": "warn",
+      "issues": [
+        "資料夾命名不規範 (含空白或暫存命名)",
+        "疑似暫存/重複命名檔案: draft_final_v2_final.tmp"
+      ]
+    },
+    {
+      "name": "proj_015_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_016_video_campaign",
+      "file_count": 4,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "缺少 README 說明文件"
+      ]
+    },
+    {
+      "name": "proj_017_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_018 未命名 副本",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "資料夾命名不規範 (含空白或暫存命名)"
+      ]
+    },
+    {
+      "name": "proj_019_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_020_video_campaign",
+      "file_count": 4,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "缺少 README 說明文件"
+      ]
+    },
+    {
+      "name": "proj_021_video_campaign",
+      "file_count": 6,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 1
+      },
+      "health": "warn",
+      "issues": [
+        "疑似暫存/重複命名檔案: draft_final_v2_final.tmp"
+      ]
+    },
+    {
+      "name": "proj_022_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "空資料夾: empty_exports"
+      ]
+    },
+    {
+      "name": "proj_023 final copy",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "資料夾命名不規範 (含空白或暫存命名)"
+      ]
+    },
+    {
+      "name": "proj_024_video_campaign",
+      "file_count": 4,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "缺少 README 說明文件"
+      ]
+    },
+    {
+      "name": "proj_025_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_026_video_campaign",
+      "file_count": 6,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 2,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "同名檔案出現在多處: hero_026.png"
+      ]
+    },
+    {
+      "name": "proj_027 未命名 副本",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "資料夾命名不規範 (含空白或暫存命名)"
+      ]
+    },
+    {
+      "name": "proj_028_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 0,
+        "other": 1
+      },
+      "health": "warn",
+      "issues": [
+        "疑似暫存/重複命名檔案: draft_final_v2_final.tmp",
+        "缺少 README 說明文件"
+      ]
+    },
+    {
+      "name": "proj_029_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_030_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_031_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_032 final copy",
+      "file_count": 4,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "資料夾命名不規範 (含空白或暫存命名)",
+        "缺少 README 說明文件"
+      ]
+    },
+    {
+      "name": "proj_033_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "空資料夾: empty_exports"
+      ]
+    },
+    {
+      "name": "proj_034_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_035_video_campaign",
+      "file_count": 6,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 1
+      },
+      "health": "warn",
+      "issues": [
+        "疑似暫存/重複命名檔案: draft_final_v2_final.tmp"
+      ]
+    },
+    {
+      "name": "proj_036 未命名 副本",
+      "file_count": 4,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "資料夾命名不規範 (含空白或暫存命名)",
+        "缺少 README 說明文件"
+      ]
+    },
+    {
+      "name": "proj_037_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_038_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_039_video_campaign",
+      "file_count": 6,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 2,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "同名檔案出現在多處: hero_039.png"
+      ]
+    },
+    {
+      "name": "proj_040_video_campaign",
+      "file_count": 4,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "缺少 README 說明文件"
+      ]
+    },
+    {
+      "name": "proj_041 final copy",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "資料夾命名不規範 (含空白或暫存命名)"
+      ]
+    },
+    {
+      "name": "proj_042_video_campaign",
+      "file_count": 6,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 1
+      },
+      "health": "warn",
+      "issues": [
+        "疑似暫存/重複命名檔案: draft_final_v2_final.tmp"
+      ]
+    },
+    {
+      "name": "proj_043_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_044_video_campaign",
+      "file_count": 4,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "空資料夾: empty_exports",
+        "缺少 README 說明文件"
+      ]
+    },
+    {
+      "name": "proj_045 未命名 副本",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "資料夾命名不規範 (含空白或暫存命名)"
+      ]
+    },
+    {
+      "name": "proj_046_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_047_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_048_video_campaign",
+      "file_count": 4,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "缺少 README 說明文件"
+      ]
+    },
+    {
+      "name": "proj_049_video_campaign",
+      "file_count": 6,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 1
+      },
+      "health": "warn",
+      "issues": [
+        "疑似暫存/重複命名檔案: draft_final_v2_final.tmp"
+      ]
+    },
+    {
+      "name": "proj_050 final copy",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "資料夾命名不規範 (含空白或暫存命名)"
+      ]
+    },
+    {
+      "name": "proj_051_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_052_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 2,
+        "audio": 1,
+        "code": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "缺少 README 說明文件",
+        "同名檔案出現在多處: hero_052.png"
+      ]
+    },
+    {
+      "name": "proj_053_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_054 未命名 副本",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "資料夾命名不規範 (含空白或暫存命名)"
+      ]
+    },
+    {
+      "name": "proj_055_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "空資料夾: empty_exports"
+      ]
+    },
+    {
+      "name": "proj_056_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 0,
+        "other": 1
+      },
+      "health": "warn",
+      "issues": [
+        "疑似暫存/重複命名檔案: draft_final_v2_final.tmp",
+        "缺少 README 說明文件"
+      ]
+    },
+    {
+      "name": "proj_057_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_058_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_059 final copy",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "資料夾命名不規範 (含空白或暫存命名)"
+      ]
+    },
+    {
+      "name": "proj_060_video_campaign",
+      "file_count": 4,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "缺少 README 說明文件"
+      ]
+    },
+    {
+      "name": "proj_061_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_062_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_063 未命名 副本",
+      "file_count": 6,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 1
+      },
+      "health": "warn",
+      "issues": [
+        "資料夾命名不規範 (含空白或暫存命名)",
+        "疑似暫存/重複命名檔案: draft_final_v2_final.tmp"
+      ]
+    },
+    {
+      "name": "proj_064_video_campaign",
+      "file_count": 4,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "缺少 README 說明文件"
+      ]
+    },
+    {
+      "name": "proj_065_video_campaign",
+      "file_count": 6,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 2,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "同名檔案出現在多處: hero_065.png"
+      ]
+    },
+    {
+      "name": "proj_066_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "空資料夾: empty_exports"
+      ]
+    },
+    {
+      "name": "proj_067_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_068 final copy",
+      "file_count": 4,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "資料夾命名不規範 (含空白或暫存命名)",
+        "缺少 README 說明文件"
+      ]
+    },
+    {
+      "name": "proj_069_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_070_video_campaign",
+      "file_count": 6,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 1
+      },
+      "health": "warn",
+      "issues": [
+        "疑似暫存/重複命名檔案: draft_final_v2_final.tmp"
+      ]
+    },
+    {
+      "name": "proj_071_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_072 未命名 副本",
+      "file_count": 4,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "資料夾命名不規範 (含空白或暫存命名)",
+        "缺少 README 說明文件"
+      ]
+    },
+    {
+      "name": "proj_073_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_074_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_075_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_076_video_campaign",
+      "file_count": 4,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "缺少 README 說明文件"
+      ]
+    },
+    {
+      "name": "proj_077 final copy",
+      "file_count": 6,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 1
+      },
+      "health": "messy",
+      "issues": [
+        "資料夾命名不規範 (含空白或暫存命名)",
+        "疑似暫存/重複命名檔案: draft_final_v2_final.tmp",
+        "空資料夾: empty_exports"
+      ]
+    },
+    {
+      "name": "proj_078_video_campaign",
+      "file_count": 6,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 2,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "同名檔案出現在多處: hero_078.png"
+      ]
+    },
+    {
+      "name": "proj_079_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_080_video_campaign",
+      "file_count": 4,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "缺少 README 說明文件"
+      ]
+    },
+    {
+      "name": "proj_081 未命名 副本",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "資料夾命名不規範 (含空白或暫存命名)"
+      ]
+    },
+    {
+      "name": "proj_082_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_083_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_084_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 0,
+        "other": 1
+      },
+      "health": "warn",
+      "issues": [
+        "疑似暫存/重複命名檔案: draft_final_v2_final.tmp",
+        "缺少 README 說明文件"
+      ]
+    },
+    {
+      "name": "proj_085_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_086 final copy",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "資料夾命名不規範 (含空白或暫存命名)"
+      ]
+    },
+    {
+      "name": "proj_087_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_088_video_campaign",
+      "file_count": 4,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "空資料夾: empty_exports",
+        "缺少 README 說明文件"
+      ]
+    },
+    {
+      "name": "proj_089_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_090 未命名 副本",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "資料夾命名不規範 (含空白或暫存命名)"
+      ]
+    },
+    {
+      "name": "proj_091_video_campaign",
+      "file_count": 7,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 2,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 1
+      },
+      "health": "warn",
+      "issues": [
+        "疑似暫存/重複命名檔案: draft_final_v2_final.tmp",
+        "同名檔案出現在多處: hero_091.png"
+      ]
+    },
+    {
+      "name": "proj_092_video_campaign",
+      "file_count": 4,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "缺少 README 說明文件"
+      ]
+    },
+    {
+      "name": "proj_093_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_094_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_095 final copy",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "資料夾命名不規範 (含空白或暫存命名)"
+      ]
+    },
+    {
+      "name": "proj_096_video_campaign",
+      "file_count": 4,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "缺少 README 說明文件"
+      ]
+    },
+    {
+      "name": "proj_097_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_098_video_campaign",
+      "file_count": 6,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 1
+      },
+      "health": "warn",
+      "issues": [
+        "疑似暫存/重複命名檔案: draft_final_v2_final.tmp"
+      ]
+    },
+    {
+      "name": "proj_099 未命名 副本",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "資料夾命名不規範 (含空白或暫存命名)",
+        "空資料夾: empty_exports"
+      ]
+    },
+    {
+      "name": "proj_100_video_campaign",
+      "file_count": 4,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "缺少 README 說明文件"
+      ]
+    },
+    {
+      "name": "proj_101_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_102_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_103_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_104 final copy",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 2,
+        "audio": 1,
+        "code": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "health": "messy",
+      "issues": [
+        "資料夾命名不規範 (含空白或暫存命名)",
+        "缺少 README 說明文件",
+        "同名檔案出現在多處: hero_104.png"
+      ]
+    },
+    {
+      "name": "proj_105_video_campaign",
+      "file_count": 6,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 1
+      },
+      "health": "warn",
+      "issues": [
+        "疑似暫存/重複命名檔案: draft_final_v2_final.tmp"
+      ]
+    },
+    {
+      "name": "proj_106_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_107_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_108 未命名 副本",
+      "file_count": 4,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "資料夾命名不規範 (含空白或暫存命名)",
+        "缺少 README 說明文件"
+      ]
+    },
+    {
+      "name": "proj_109_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_110_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "空資料夾: empty_exports"
+      ]
+    },
+    {
+      "name": "proj_111_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_112_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 0,
+        "other": 1
+      },
+      "health": "warn",
+      "issues": [
+        "疑似暫存/重複命名檔案: draft_final_v2_final.tmp",
+        "缺少 README 說明文件"
+      ]
+    },
+    {
+      "name": "proj_113 final copy",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "資料夾命名不規範 (含空白或暫存命名)"
+      ]
+    },
+    {
+      "name": "proj_114_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_115_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_116_video_campaign",
+      "file_count": 4,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "缺少 README 說明文件"
+      ]
+    },
+    {
+      "name": "proj_117 未命名 副本",
+      "file_count": 6,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 2,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "資料夾命名不規範 (含空白或暫存命名)",
+        "同名檔案出現在多處: hero_117.png"
+      ]
+    },
+    {
+      "name": "proj_118_video_campaign",
+      "file_count": 5,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 0
+      },
+      "health": "clean",
+      "issues": []
+    },
+    {
+      "name": "proj_119_video_campaign",
+      "file_count": 6,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 1,
+        "other": 1
+      },
+      "health": "warn",
+      "issues": [
+        "疑似暫存/重複命名檔案: draft_final_v2_final.tmp"
+      ]
+    },
+    {
+      "name": "proj_120_video_campaign",
+      "file_count": 4,
+      "size_mb": 0.0,
+      "categories": {
+        "video": 1,
+        "image": 1,
+        "audio": 1,
+        "code": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "缺少 README 說明文件"
+      ]
+    }
+  ]
+}

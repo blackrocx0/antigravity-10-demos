@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Case 06｜第一支動態圖形解說影片（MG Studio）</title>
+  <link rel="stylesheet" href="../shared/theme.css" />
+  <style>
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 56px; display: grid; grid-template-columns: 1.45fr 1fr; gap: 18px; }
+    @media (max-width: 960px) { .wrap { grid-template-columns: 1fr; } }
+    .panel { padding: 20px; }
+    video, #mg-canvas { width: 100%; border-radius: 12px; border: 1px solid var(--border); background: #050914; display: block; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .control-group { margin-bottom: 14px; }
+    .control-group label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; color: #cbd5e1; }
+    input[type="range"] { width: 100%; accent-color: #a855f7; }
+    .tips-box { padding: 14px; border-radius: 10px; background: rgba(168, 85, 247, 0.1); border: 1px solid rgba(168, 85, 247, 0.3); font-size: 13px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-btn" href="../index.html">← 返回 10 玩法總覽</a>
+      <span class="badge badge-tier2">CASE 06 · 動態圖形影片</span>
+      <span style="font-size:13px;color:var(--muted);">實戰影片「少一點字・多一點圖」＋參考風格切換</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="glass-panel panel">
+      <div class="tabs">
+        <button class="btn active" id="tab-mp4">1. FFmpeg 實渲染 1080/720p MP4</button>
+        <button class="btn" id="tab-live">2. 即時互動圖形引擎（可切換風格）</button>
+      </div>
+
+      <div id="view-mp4">
+        <video controls playsinline preload="metadata" src="./motion_graphics_antigravity.mp4"></video>
+        <p style="font-size:13px;color:var(--muted);margin:10px 0 0;">
+          此 24 秒 MP4 影片由 <code>render_motion_graphics.py</code> 逐幀繪製向量動態節點圖、電子報成本長條圖、三層能力金字塔與合成配樂，經 FFmpeg 壓縮產出。
+        </p>
+      </div>
+
+      <div id="view-live" style="display:none;">
+        <canvas id="mg-canvas" width="960" height="540"></canvas>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="btn btn-primary" id="btn-live-play">從頭播放互動 MG</button>
+          <button class="btn" data-scene="0">節點圖</button>
+          <button class="btn" data-scene="1">成本對比柱狀圖</button>
+          <button class="btn" data-scene="2">交活三卡片</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="glass-panel panel">
+      <h2 style="margin:0 0 10px;font-size:18px;">Monarch 動態圖形兩大實戰技巧</h2>
+      <div class="tips-box" style="margin-bottom:16px;">
+        <div><b>技巧 1：丟參考風格給 AI</b><br/>不要只寫「幫我做動態圖形」，而是直接指定視覺參考主題（下方即時預覽三種截圖級配色風格）。</div>
+        <div style="margin-top:8px;"><b>技巧 2：少一點字，多一點圖</b><br/>AI 預設很容易在畫面塞滿文字，刻意拉高圖像密度、用幾何與圖表說話，質感會瞬間提升。</div>
+      </div>
+
+      <div class="control-group">
+        <label><span>視覺參考風格（切換即時 MG 畫布）</span></label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn active" data-theme="neon">深色科技霓虹</button>
+          <button class="btn" data-theme="editorial">米白雜誌編輯風</button>
+          <button class="btn" data-theme="blueprint">工程藍圖極簡風</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label><span>「字少圖多」比例調整</span><strong id="ratio-lbl">視覺優先 (85%)</strong></label>
+        <input type="range" id="ratio-slider" min="20" max="100" value="85" />
+      </div>
+
+      <div class="control-group">
+        <label><span>自架電子報成本數值（對比 $29 SaaS）</span><strong id="cost-lbl">$0.43</strong></label>
+        <input type="range" id="cost-slider" min="0.2" max="15" step="0.1" value="0.4" />
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const viewMp4 = document.getElementById('view-mp4');
+    const viewLive = document.getElementById('view-live');
+    const tabMp4 = document.getElementById('tab-mp4');
+    const tabLive = document.getElementById('tab-live');
+
+    tabMp4.addEventListener('click', () => {
+      viewMp4.style.display = 'block'; viewLive.style.display = 'none';
+      tabMp4.classList.add('active'); tabLive.classList.remove('active');
+    });
+    tabLive.addEventListener('click', () => {
+      viewMp4.style.display = 'none'; viewLive.style.display = 'block';
+      tabLive.classList.add('active'); tabMp4.classList.remove('active');
+    });
+
+    const THEMES = {
+      neon: { bg: '#070b14', fg: '#f8fafc', accent: '#38bdf8', accent2: '#a855f7', card: '#0f172a' },
+      editorial: { bg: '#f8f5ef', fg: '#1e293b', accent: '#d97706', accent2: '#059669', card: '#ffffff' },
+      blueprint: { bg: '#0c274d', fg: '#e0f2fe', accent: '#60a5fa', accent2: '#fde047', card: '#103568' },
+    };
+    let curTheme = THEMES.neon;
+    let visualRatio = 85;
+    let customCost = 0.43;
+    let liveTime = 0;
+
+    document.querySelectorAll('[data-theme]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        curTheme = THEMES[btn.dataset.theme];
+        document.querySelectorAll('[data-theme]').forEach(b => b.classList.toggle('active', b === btn));
+        tabLive.click();
+      });
+    });
+
+    document.getElementById('ratio-slider').addEventListener('input', e => {
+      visualRatio = Number(e.target.value);
+      document.getElementById('ratio-lbl').textContent = visualRatio >= 70 ? `視覺優先 (${visualRatio}%)` : `文字偏多 (${visualRatio}%)`;
+      tabLive.click();
+    });
+
+    document.getElementById('cost-slider').addEventListener('input', e => {
+      customCost = Number(e.target.value);
+      document.getElementById('cost-lbl').textContent = '$' + customCost.toFixed(2);
+      tabLive.click();
+    });
+
+    document.getElementById('btn-live-play').addEventListener('click', () => { liveTime = 0; });
+    document.querySelectorAll('[data-scene]').forEach(b => {
+      b.addEventListener('click', () => { liveTime = Number(b.dataset.scene) * 4.0; });
+    });
+
+    const canvas = document.getElementById('mg-canvas');
+    const ctx = canvas.getContext('2d');
+    let lastTs = performance.now();
+
+    function drawLive(now) {
+      requestAnimationFrame(drawLive);
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      liveTime = (liveTime + dt) % 12.0;
+
+      const W = canvas.width, H = canvas.height;
+      ctx.fillStyle = curTheme.bg;
+      ctx.fillRect(0, 0, W, H);
+
+      const sceneIdx = Math.floor(liveTime / 4.0);
+      const lt = liveTime % 4.0;
+      const ease = 1 - Math.pow(1 - Math.min(1, lt / 1.1), 3);
+
+      ctx.fillStyle = curTheme.accent;
+      ctx.fillRect(0, 0, W * (liveTime / 12.0), 5);
+
+      if (sceneIdx === 0) {
+        // Swarm node visual
+        ctx.fillStyle = curTheme.fg;
+        ctx.font = 'bold 26px sans-serif';
+        ctx.fillText('SWARM 多代理分流圖', 48, 62);
+        const srcX = 180, srcY = 290;
+        const nodes = ['3D', 'API', '安全', '測試'];
+        nodes.forEach((n, i) => {
+          const ty = 130 + i * 105;
+          const tx = 660;
+          ctx.strokeStyle = i % 2 === 0 ? curTheme.accent : curTheme.accent2;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(srcX, srcY);
+          ctx.lineTo(srcX + (tx - srcX) * ease, srcY + (ty - srcY) * ease);
+          ctx.stroke();
+
+          ctx.fillStyle = curTheme.card;
+          ctx.strokeStyle = i % 2 === 0 ? curTheme.accent : curTheme.accent2;
+          ctx.fillRect(tx, ty - 28, 190 * ease, 56);
+          ctx.strokeRect(tx, ty - 28, 190 * ease, 56);
+          if (ease > 0.7) {
+            ctx.fillStyle = curTheme.fg;
+            ctx.font = 'bold 20px sans-serif';
+            ctx.fillText(n, tx + 24, ty + 7);
+          }
+        });
+        ctx.beginPath();
+        ctx.arc(srcX, srcY, 44, 0, Math.PI * 2);
+        ctx.fillStyle = curTheme.accent2;
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 18px sans-serif';
+        ctx.fillText('Prompt', srcX - 32, srcY + 6);
+      } else if (sceneIdx === 1) {
+        ctx.fillStyle = curTheme.fg;
+        ctx.font = 'bold 26px sans-serif';
+        ctx.fillText('月費對比（字少圖多示範）', 48, 62);
+        const bars = [
+          { lbl: 'SaaS 平台', v: 29, col: '#ef4444' },
+          { lbl: '自架 SES', v: customCost, col: curTheme.accent },
+        ];
+        bars.forEach((b, i) => {
+          const x = 260 + i * 320;
+          const h = Math.max(18, (b.v / 30) * 320 * ease);
+          ctx.fillStyle = b.col;
+          ctx.fillRect(x, 450 - h, 130, h);
+          ctx.fillStyle = curTheme.fg;
+          ctx.font = 'bold 22px sans-serif';
+          ctx.fillText('$' + (b.v * ease).toFixed(2), x + 22, 435 - h);
+          ctx.fillText(b.lbl, x + 15, 488);
+        });
+      } else {
+        ctx.fillStyle = curTheme.fg;
+        ctx.font = 'bold 26px sans-serif';
+        ctx.fillText('交活三句話', 48, 62);
+        const cards = ['先看報告', '好壞全報', '先算額度'];
+        cards.forEach((c, i) => {
+          const x = 90 + i * 280;
+          const y = 170 + (1 - ease) * 40;
+          ctx.fillStyle = curTheme.card;
+          ctx.strokeStyle = curTheme.accent;
+          ctx.lineWidth = 3;
+          ctx.fillRect(x, y, 220, 230);
+          ctx.strokeRect(x, y, 220, 230);
+          ctx.fillStyle = curTheme.accent;
+          ctx.beginPath(); ctx.arc(x + 110, y + 72, 34, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 26px sans-serif';
+          ctx.fillText(String(i + 1), x + 102, y + 81);
+          ctx.fillStyle = curTheme.fg;
+          ctx.font = 'bold 22px sans-serif';
+          ctx.fillText(c, x + 65, y + 155);
+          if (visualRatio < 50) {
+            ctx.font = '13px sans-serif';
+            ctx.fillText('（文字密度過高警告：過多說明字）', x + 14, y + 195);
+          }
+        });
+      }
+    }
+    requestAnimationFrame(drawLive);
+  </script>
+</body>
+</html>

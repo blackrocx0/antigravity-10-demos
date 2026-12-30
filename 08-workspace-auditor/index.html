@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Case 08｜專案資料夾體檢、行事曆回填與自動示範片</title>
+  <link rel="stylesheet" href="../shared/theme.css" />
+  <style>
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 24px 20px 60px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .panel { padding: 20px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 14px 0; }
+    .kpi { padding: 14px; background: rgba(2,6,23,0.55); border: 1px solid var(--border); border-radius: 10px; }
+    .kpi .v { font-family: var(--font-mono); font-size: 24px; font-weight: 800; margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-size: 12px; }
+    .health-clean { color: #6ee7b7; }
+    .health-warn { color: #fde68a; }
+    .health-messy { color: #fca5a5; }
+    video { width: 100%; max-width: 860px; border-radius: 12px; border: 1px solid var(--border); display: block; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-btn" href="../index.html">← 返回 10 玩法總覽</a>
+      <span class="badge badge-tier3">CASE 08 · 專案資料夾體檢</span>
+      <span style="font-size:13px;color:var(--muted);">多媒體資料夾結構審計 + 社群行事曆連結回填 + 自動產製帶字幕免責聲明影片</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="tabs">
+      <button class="btn active" data-tab="audit">1. 百餘專案資料夾多媒體健檢</button>
+      <button class="btn" data-tab="calendar">2. 社群貼文行事曆連結回填</button>
+      <button class="btn" data-tab="demo">3. 自動產製示範影片（含字幕與免責聲明）</button>
+    </div>
+
+    <section class="glass-panel panel pane" id="pane-audit">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <h2 style="margin:0 0 4px;">多媒體專案結構掃描器</h2>
+          <div style="font-size:13px;color:var(--muted);" id="scan-root">選擇要掃描的目錄…</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-primary" id="btn-scan-120">掃描 120 個模擬專案資料夾</button>
+          <button class="btn" id="btn-scan-ws">掃描真實本機工作區 (ANTI)</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi"><div style="font-size:12px;color:var(--muted);">專案資料夾數</div><div class="v" id="a-proj">-</div></div>
+        <div class="kpi"><div style="font-size:12px;color:var(--muted);">掃描檔案總數</div><div class="v" id="a-files">-</div></div>
+        <div class="kpi"><div style="font-size:12px;color:var(--muted);">缺 README 數</div><div class="v" style="color:#fde68a;" id="a-readme">-</div></div>
+        <div class="kpi"><div style="font-size:12px;color:var(--muted);">命名混亂/副本</div><div class="v" style="color:#fca5a5;" id="a-messy">-</div></div>
+        <div class="kpi"><div style="font-size:12px;color:var(--muted);">影片/圖片/音訊/程式</div><div class="v" style="font-size:15px;" id="a-cats">-</div></div>
+      </div>
+
+      <div style="max-height:430px;overflow:auto;">
+        <table>
+          <thead><tr><th>專案名稱</th><th>檔案數</th><th>大小</th><th>健康度</th><th>偵測到的結構問題</th></tr></thead>
+          <tbody id="audit-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="glass-panel panel pane" id="pane-calendar" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div>
+          <h2 style="margin:0 0 4px;">社群發文行事曆自動回填</h2>
+          <div style="font-size:13px;color:var(--muted);">模擬 Tiger 案：比對行事曆主題與各社群平台已發布貼文，將缺少的真實 URL 補回行事曆。</div>
+        </div>
+        <button class="btn btn-success" id="btn-backfill">一鍵比對並回填真實貼文連結</button>
+      </div>
+      <div id="bf-msg" style="margin-bottom:12px;font-size:13px;color:#6ee7b7;"></div>
+      <table>
+        <thead><tr><th>編號</th><th>日期</th><th>平台</th><th>主題</th><th>狀態</th><th>貼文連結</th></tr></thead>
+        <tbody id="cal-tbody"></tbody>
+      </table>
+    </section>
+
+    <section class="glass-panel panel pane" id="pane-demo" style="display:none;">
+      <h2 style="margin:0 0 8px;">自動化產製示範影片（含動態圖表、燒錄字幕與免責聲明）</h2>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 14px;">由 <code>make_demo_video.py</code> 結合進度動畫、雙語字幕 (.srt) 與底部免責聲明自動合成。</p>
+      <video controls playsinline preload="metadata" src="./case08_auto_demo.mp4"></video>
+    </section>
+  </main>
+
+  <script src="../shared/demo-api.js"></script>
+  <script>
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.pane').forEach(p => p.style.display = p.id === 'pane-' + btn.dataset.tab ? 'block' : 'none');
+      });
+    });
+
+    async function runScan(target) {
+      const r = await AntigravityApi.apiFetch('/api/auditor/scan?target=' + encodeURIComponent(target));
+      const d = await r.json();
+      if (!r.ok || d.error) {
+        document.getElementById('scan-root').textContent = '錯誤：' + (d.error || r.status);
+        return;
+      }
+      document.getElementById('scan-root').textContent = '掃描目標：' + d.root_path;
+      document.getElementById('a-proj').textContent = d.project_count;
+      document.getElementById('a-files').textContent = d.total_files;
+      document.getElementById('a-readme').textContent = d.anomalies_summary.missing_readme;
+      document.getElementById('a-messy').textContent = d.anomalies_summary.messy_names + d.anomalies_summary.temp_files;
+      const c = d.by_category;
+      document.getElementById('a-cats').textContent = `${c.video} / ${c.image} / ${c.audio} / ${c.code}`;
+
+      document.getElementById('audit-tbody').innerHTML = d.projects.map(p => `
+        <tr>
+          <td><code>${esc(p.name)}</code></td>
+          <td>${p.file_count}</td>
+          <td>${p.size_mb} MB</td>
+          <td class="health-${esc(p.health)}"><strong>${esc(p.health.toUpperCase())}</strong></td>
+          <td>${p.issues.length ? p.issues.map(i => `<div>• ${esc(i)}</div>`).join('') : '<span style="color:#6ee7b7;">結構完整</span>'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderCal(rows) {
+      document.getElementById('cal-tbody').innerHTML = rows.map(r => `
+        <tr>
+          <td><code>${esc(r.id)}</code></td>
+          <td>${esc(r.date)}</td>
+          <td><span class="badge">${esc(r.platform)}</span></td>
+          <td>${esc(r.topic)}</td>
+          <td><span class="badge" style="${r.live_url ? 'color:#6ee7b7;border-color:rgba(16,185,129,0.4);' : 'color:#fde68a;'}">${esc(r.status)}</span></td>
+          <td>${r.live_url ? `<code>${esc(r.live_url)}</code>` : '<span style="color:#64748b;">(空缺)</span>'}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function loadCalendar() {
+      const r = await AntigravityApi.apiFetch('/api/auditor/calendar');
+      const d = await r.json();
+      renderCal(d.calendar || []);
+    }
+
+    document.getElementById('btn-scan-120').addEventListener('click', () => runScan('sample120'));
+    document.getElementById('btn-scan-ws').addEventListener('click', () => runScan('workspace'));
+    document.getElementById('btn-backfill').addEventListener('click', async () => {
+      const r = await AntigravityApi.apiFetch('/api/auditor/backfill', { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' });
+      const d = await r.json();
+      document.getElementById('bf-msg').textContent = `已完成比對！共補回 ${d.matched_count} 筆遺漏的社群貼文真實 URL。`;
+      renderCal(d.calendar || []);
+    });
+
+    runScan('sample120');
+    loadCalendar();
+  </script>
+</body>
+</html>

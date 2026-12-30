@@ -1,0 +1,8 @@
+07-self-hosted-newsletter/newsletter.db
+07-self-hosted-newsletter/newsletter.db-*
+08-workspace-auditor/sample_archive/
+*.wav
+*.log
+__pycache__/
+.DS_Store
+Thumbs.db

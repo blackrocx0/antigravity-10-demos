@@ -1,0 +1,99 @@
+{
+  "target": "workspace",
+  "root_path": "本機工作區 (ANTI)",
+  "project_count": 4,
+  "total_files": 720,
+  "total_size_mb": 27.47,
+  "by_category": {
+    "video": 124,
+    "image": 145,
+    "audio": 122,
+    "code": 189,
+    "docs": 110,
+    "other": 30
+  },
+  "anomalies_summary": {
+    "missing_readme": 2,
+    "messy_names": 0,
+    "large_binaries": 0,
+    "empty_dirs": 10,
+    "temp_files": 17
+  },
+  "projects": [
+    {
+      "name": "antigravity-10-demos",
+      "file_count": 638,
+      "size_mb": 14.62,
+      "categories": {
+        "video": 123,
+        "image": 133,
+        "audio": 120,
+        "code": 150,
+        "docs": 92,
+        "other": 20
+      },
+      "health": "messy",
+      "issues": [
+        "疑似暫存/重複命名檔案: draft_final_v2_final.tmp",
+        "空資料夾: 08-workspace-auditor\\sample_archive\\proj_011_video_campaign\\empty_exports",
+        "疑似暫存/重複命名檔案: draft_final_v2_final.tmp",
+        "疑似暫存/重複命名檔案: draft_final_v2_final.tmp",
+        "空資料夾: 08-workspace-auditor\\sample_archive\\proj_022_video_campaign\\empty_exports",
+        "疑似暫存/重複命名檔案: draft_final_v2_final.tmp",
+        "空資料夾: 08-workspace-auditor\\sample_archive\\proj_033_video_campaign\\empty_exports",
+        "疑似暫存/重複命名檔案: draft_final_v2_final.tmp"
+      ]
+    },
+    {
+      "name": "antigravity2-cn",
+      "file_count": 48,
+      "size_mb": 2.71,
+      "categories": {
+        "video": 0,
+        "image": 6,
+        "audio": 0,
+        "code": 30,
+        "docs": 2,
+        "other": 10
+      },
+      "health": "warn",
+      "issues": [
+        "同名檔案出現在多處: common.json, menu_nav.json, page_agents.json"
+      ]
+    },
+    {
+      "name": "google-flow-demo",
+      "file_count": 13,
+      "size_mb": 9.1,
+      "categories": {
+        "video": 1,
+        "image": 4,
+        "audio": 2,
+        "code": 4,
+        "docs": 2,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "缺少 README 說明文件"
+      ]
+    },
+    {
+      "name": "健身",
+      "file_count": 21,
+      "size_mb": 1.04,
+      "categories": {
+        "video": 0,
+        "image": 2,
+        "audio": 0,
+        "code": 5,
+        "docs": 14,
+        "other": 0
+      },
+      "health": "warn",
+      "issues": [
+        "缺少 README 說明文件"
+      ]
+    }
+  ]
+}

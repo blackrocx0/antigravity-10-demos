@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Google Antigravity 10 種真實玩法實作總覽</title>
+  <link rel="stylesheet" href="./shared/theme.css" />
+  <style>
+    body {
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(56, 189, 248, 0.16), transparent 60%),
+        radial-gradient(900px 500px at 85% 0%, rgba(168, 85, 247, 0.14), transparent 60%),
+        var(--bg);
+    }
+    .container { max-width: 1240px; margin: 0 auto; padding: 36px 24px 72px; }
+    .hero {
+      padding: 32px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.65));
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      margin-bottom: 28px;
+    }
+    .hero h1 { margin: 10px 0 10px; font-size: clamp(24px, 3.6vw, 38px); line-height: 1.2; }
+    .hero p { margin: 0; color: var(--muted); line-height: 1.65; max-width: 860px; }
+    .rules-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .rule-card {
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .rule-card strong { display: block; color: #f8fafc; margin-bottom: 4px; font-size: 14px; }
+    .rule-card span { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+    .tier-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 34px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tier-header h2 { margin: 0; font-size: 20px; display: flex; align-items: center; gap: 10px; }
+    .tier-header small { color: var(--muted); font-size: 13px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+      border-radius: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(56, 189, 248, 0.5);
+      box-shadow: 0 16px 36px rgba(2, 6, 23, 0.45);
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .card-num { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+    .card h3 { margin: 0 0 8px; font-size: 18px; color: #f8fafc; }
+    .card p { margin: 0 0 14px; font-size: 13.5px; color: var(--muted); line-height: 1.58; }
+    .tech-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.1);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .card-actions { display: flex; gap: 8px; align-items: center; }
+    .open-btn {
+      flex: 1;
+      text-align: center;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #e0f2fe;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .open-btn:hover { background: rgba(56, 189, 248, 0.28); text-decoration: none; }
+    .author-note { font-size: 11.5px; color: #64748b; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <span class="badge badge-tier1">YouTube 影片實作復刻 · 10 / 10</span>
+        <span class="badge">影片來源：Fanko AI 範式 (oceMjmH2e6g)</span>
+        <span class="badge" id="server-status">伺服器檢查中…</span>
+      </div>
+      <h1>Google Antigravity 10 種網友真實玩法 — 完整本地實作版</h1>
+      <p>
+        把影片中三個層級（好玩的、做得出完整成品的、能替你幹活的）共 10 個真實應用全部搬進本地專案，每一個都可以直接在瀏覽器互動體驗、播放或實際執行 API 與自動化腳本。
+      </p>
+      <div class="rules-strip">
+        <div class="rule-card">
+          <strong>交活第一句：先交報告，別直接動手</strong>
+          <span>對應 Case 09 安全審查 Swarm：先由多代理分層產出漏洞報告等人檢視確認，不擅自硬改程式碼。</span>
+        </div>
+        <div class="rule-card">
+          <strong>交活第二句：好消息、壞消息都要報</strong>
+          <span>對應 Case 10 測試與基準測試器：明確禁止只報喜不報憂，同步呈現所有通過與退步/缺項。</span>
+        </div>
+        <div class="rule-card">
+          <strong>交活第三句：開工前先想額度與範圍</strong>
+          <span>對應 Case 05 / Case 10 額度估算器：大案開工前評估範圍、成本與執行時間預算。</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="tier-header">
+      <h2><span class="badge badge-tier1">第一層・好玩的</span> 3D 空間、模型、動畫與懷舊重建</h2>
+      <small>Cases 01 – 04</small>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div>
+          <div class="card-top"><span class="card-num">CASE 01</span><span class="badge badge-tier1">3D 空拍 + MP4</span></div>
+          <h3>九份雨夜空拍與阿妹茶樓</h3>
+          <p>結合即時 WebGL 3D 雨夜九份山城無人機航拍路徑，以及 AI 關鍵影格＋FFmpeg 縫合的 30 秒實拍感 MP4 影片與雨聲環境音。</p>
+          <div class="tech-tags"><span class="tag">Three.js 3D</span><span class="tag">Nano Banana</span><span class="tag">FFmpeg MP4</span><span class="tag">Blender Script</span></div>
+        </div>
+        <div>
+          <div class="card-actions"><a class="open-btn" href="./01-jiufen-aerial/index.html">啟動 3D 空拍與影片</a></div>
+          <div class="author-note">原案：@niramayo2096</div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-top"><span class="card-num">CASE 02</span><span class="badge badge-tier1">可玩小遊戲</span></div>
+          <h3>紙藝五季小世界（摺紙車遊）</h3>
+          <p>操控紙藝小車一路前行，世界像立體書一頁一頁翻折展開：春櫻、夏林、秋楓、沙漠、冬雪五種季節無縫切換，含晝夜與雨雪天氣。</p>
+          <div class="tech-tags"><span class="tag">Pop-Up Origami</span><span class="tag">5 Seasons</span><span class="tag">Web Audio</span></div>
+        </div>
+        <div>
+          <div class="card-actions"><a class="open-btn" href="./02-paper-craft-seasons/index.html">開車穿越五季</a></div>
+          <div class="author-note">原案：Nazim (@cipherwrk)</div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-top"><span class="card-num">CASE 03</span><span class="badge badge-tier1">3D 機械動畫</span></div>
+          <h3>機械錶精密組裝動畫</h3>
+          <p>程序化生成的咬合齒輪、紅寶石軸承、擺輪游絲、錶盤指針與藍寶石錶殼，支援分階段自動組裝動畫、爆炸視圖與機械滴答音效。</p>
+          <div class="tech-tags"><span class="tag">Procedural Gears</span><span class="tag">Exploded View</span><span class="tag">Blender bpy</span></div>
+        </div>
+        <div>
+          <div class="card-actions"><a class="open-btn" href="./03-mechanical-watch/index.html">觀看機械錶組裝</a></div>
+          <div class="author-note">原案：Aimore (@aimorebou)</div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-top"><span class="card-num">CASE 04</span><span class="badge badge-tier1">空間重建</span></div>
+          <h3>1966 年平面圖走回小學</h3>
+          <p>零外部 3D 模型、全網頁程式重建的兩層樓校園。支援一樓/二樓 1966 建築藍圖點擊瞬間傳送、1:100 建築模型俯視切換與 1992 回憶銘牌。</p>
+          <div class="tech-tags"><span class="tag">1966 Blueprint</span><span class="tag">1:100 Model</span><span class="tag">First-Person</span></div>
+        </div>
+        <div>
+          <div class="card-actions"><a class="open-btn" href="./04-1966-school-walk/index.html">走進 1966 小學</a></div>
+          <div class="author-note">原案：Drashya Kuruwa</div>
+        </div>
+      </article>
+    </div>
+
+    <div class="tier-header">
+      <h2><span class="badge badge-tier2">第二層・做得出完整成品的</span> 完整遊戲與動態圖形影片</h2>
+      <small>Cases 05 – 06</small>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div>
+          <div class="card-top"><span class="card-num">CASE 05</span><span class="badge badge-tier2">開放街區遊戲</span></div>
+          <h3>在家版迷你 GTA（Neon City）</h3>
+          <p>可自由奔跑、搶車/上車飆車甩尾的城市街區！內建 AI 車流與行人、警星通緝追逐、計程車與外送任務、小地圖雷達與 Web Audio 引擎警笛音效。</p>
+          <div class="tech-tags"><span class="tag">On-Foot + Driving</span><span class="tag">Wanted Stars</span><span class="tag">Procedural SFX</span></div>
+        </div>
+        <div>
+          <div class="card-actions"><a class="open-btn" href="./05-mini-gta/index.html">進入在家版 GTA</a></div>
+          <div class="author-note">原案：Reddit u/Apart_Potato959</div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-top"><span class="card-num">CASE 06</span><span class="badge badge-tier2">動態圖形 MG</span></div>
+          <h3>第一支動態圖形解說影片</h3>
+          <p>實踐片中兩大技巧「少一點字、多一點圖」與「視覺風格參考」：內建實時渲染的 1080p MP4 動態圖形短片 + 互動式風格/字圖比例即時預覽器。</p>
+          <div class="tech-tags"><span class="tag">1080p MP4</span><span class="tag">Kinetic Charts</span><span class="tag">Live Style Studio</span></div>
+        </div>
+        <div>
+          <div class="card-actions"><a class="open-btn" href="./06-motion-graphics/index.html">播放動態圖形影片</a></div>
+          <div class="author-note">原案：Monarch (@monarch_0I)</div>
+        </div>
+      </article>
+    </div>
+
+    <div class="tier-header">
+      <h2><span class="badge badge-tier3">第三層・能替你幹活的</span> 自架系統、自動化審計與多代理工程</h2>
+      <small>Cases 07 – 10</small>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div>
+          <div class="card-top"><span class="card-num">CASE 07</span><span class="badge badge-tier3">SQLite 全端系統</span></div>
+          <h3>自架電子報系統（AI Compass）</h3>
+          <p>真實 SQLite 後端：防免洗信箱過濾、訂閱解鎖實戰指南、自訂信件模板、強制「先寄測試信再群發」安全閘門、開信/點擊追蹤與 AWS SES 成本試算。</p>
+          <div class="tech-tags"><span class="tag">SQLite DB</span><span class="tag">Anti-Burner</span><span class="tag">Test-First Gate</span><span class="tag">Open/Click Tracking</span></div>
+        </div>
+        <div>
+          <div class="card-actions"><a class="open-btn" href="./07-self-hosted-newsletter/index.html">開啟電子報系統</a></div>
+          <div class="author-note">原案：Ashutosh (@ai_for_success)</div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-top"><span class="card-num">CASE 08</span><span class="badge badge-tier3">工作區審計 + 影片</span></div>
+          <h3>專案資料夾體檢、行事曆回填與自動產片</h3>
+          <p>一鍵掃描本機工作區與 120 個模擬資料夾的結構異常、自動比對社群貼文並將真實 URL 回填至排程行事曆、並用 FFmpeg 自動產出含字幕與免責聲明的 1080p 示範影片。</p>
+          <div class="tech-tags"><span class="tag">120-Folder Audit</span><span class="tag">Calendar Backfill</span><span class="tag">FFmpeg Auto-Demo</span></div>
+        </div>
+        <div>
+          <div class="card-actions"><a class="open-btn" href="./08-workspace-auditor/index.html">執行工作區體檢</a></div>
+          <div class="author-note">原案：Tiger (@tigerjpeg)</div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-top"><span class="card-num">CASE 09</span><span class="badge badge-tier3">Swarm 安全審查</span></div>
+          <h3>一隊 AI 分層安全審查（先交報告再動手）</h3>
+          <p>實際派出多代理 Subagent 分層審查本專案的後端 API、前端 XSS/CSP 與檔案/指令安全性，產出含檔案行號的安全審查報告並嚴格卡在人工審核閘門前。</p>
+          <div class="tech-tags"><span class="tag">Multi-Agent Swarm</span><span class="tag">Human Gate</span><span class="tag">Static Scanner</span></div>
+        </div>
+        <div>
+          <div class="card-actions"><a class="open-btn" href="./09-security-audit-swarm/index.html">檢視安全審查報告</a></div>
+          <div class="author-note">原案：Patrick C Toulme</div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-top"><span class="card-num">CASE 10</span><span class="badge badge-tier3">誠實測試 + 額度</span></div>
+          <h3>帶隊跑測試：只報喜 vs 好壞消息都要報</h3>
+          <p>實時對本專案所有 10 個應用跑端到端自動化驗證與基準測試，並對比「AI 報喜不報憂」與「好壞消息全揭露」報告，附帶大型任務額度估算器。</p>
+          <div class="tech-tags"><span class="tag">Live E2E Tests</span><span class="tag">Anti-Bias Report</span><span class="tag">Quota Estimator</span></div>
+        </div>
+        <div>
+          <div class="card-actions"><a class="open-btn" href="./10-honest-test-swarm/index.html">執行誠實測試面板</a></div>
+          <div class="author-note">原案：Remek Kinas</div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <script src="./shared/demo-api.js"></script>
+  <script>
+    AntigravityApi.apiFetch('/api/health').then(r => r.json()).then(d => {
+      const el = document.getElementById('server-status');
+      el.textContent = d.mode === 'static-pages'
+        ? 'GitHub Pages 線上版已就緒 (' + d.apps + ' Apps)'
+        : '本地後端 API 連線正常 (' + d.apps + ' Apps)';
+      el.classList.add('badge-tier3');
+    }).catch(() => {
+      const el = document.getElementById('server-status');
+      el.textContent = '靜態展示模式';
+    });
+  </script>
+</body>
+</html>

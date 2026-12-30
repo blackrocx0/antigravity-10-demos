@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Case 04｜用 1966 年平面圖走回小學</title>
+  <link rel="stylesheet" href="../shared/theme.css" />
+  <style>
+    body, html { width: 100%; height: 100%; overflow: hidden; }
+    #stage { position: relative; width: 100%; height: calc(100vh - 53px); }
+    canvas.webgl { display: block; width: 100%; height: 100%; }
+    .blueprint-card {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: min(330px, calc(100vw - 32px));
+      padding: 14px;
+      z-index: 25;
+      background: rgba(12, 29, 58, 0.92);
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      border-radius: 14px;
+    }
+    .blueprint-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .blueprint-head strong { font-size: 13px; color: #bae6fd; font-family: var(--font-mono); }
+    #blueprint-canvas {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 8px;
+      border: 1px solid rgba(186, 230, 253, 0.4);
+      cursor: crosshair;
+      background: #0d2b52;
+      display: block;
+    }
+    .hud-left {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      width: min(330px, calc(100vw - 32px));
+      padding: 14px 16px;
+      z-index: 20;
+    }
+    .memory-popup {
+      position: absolute;
+      bottom: 20px;
+      left: 16px;
+      width: min(390px, calc(100vw - 32px));
+      padding: 14px 16px;
+      z-index: 25;
+      display: none;
+    }
+    .memory-popup.open { display: block; }
+    .memory-popup h4 { margin: 0 0 6px; color: #fde68a; }
+    .memory-popup p { margin: 0; font-size: 13px; color: #e2e8f0; line-height: 1.55; }
+    .dpad {
+      position: absolute; bottom: 20px; right: 20px; z-index: 25;
+      display: grid; grid-template-columns: repeat(3, 44px); gap: 4px;
+    }
+    .dpad button {
+      height: 44px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.78); color: #fff; font-weight: 700; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-btn" href="../index.html">← 返回 10 玩法總覽</a>
+      <span class="badge badge-tier1">CASE 04 · 1966 年小學</span>
+      <span style="font-size:13px;color:var(--muted);">零外部 3D 素材・純網頁程式重建兩層樓校園＋平面圖傳送＋1:100 模型</span>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-primary" id="btn-scale-model">切換 1:100 建築模型俯視</button>
+      <button class="btn" id="btn-floor-btn">前往 2F 教室區</button>
+    </div>
+  </header>
+
+  <div id="stage">
+    <div class="hud-left glass-panel">
+      <h2 style="margin:0 0 6px;font-size:16px;">1966 市立國民小學重建計畫</h2>
+      <p style="margin:0 0 10px;font-size:12.5px;color:var(--muted);line-height:1.5;">
+        按 <b>WASD / 方向鍵</b> 行走，在畫面<b>按住滑鼠拖曳</b>旋轉視角；也可直接<b>點擊右側 1966 平面圖任何房間</b>瞬間傳送！
+      </p>
+      <div style="font-size:12px;font-family:var(--font-mono);color:#7dd3fc;">
+        目前樓層：<span id="cur-floor">1F</span> ｜ 位置：<span id="cur-room">中庭升旗台</span>
+      </div>
+    </div>
+
+    <div class="blueprint-card">
+      <div class="blueprint-head">
+        <strong>1966.05 建築平面圖 · 1:100</strong>
+        <div style="display:flex;gap:4px;">
+          <button class="btn active" style="padding:3px 9px;font-size:11px;" data-bp-floor="1">1F</button>
+          <button class="btn" style="padding:3px 9px;font-size:11px;" data-bp-floor="2">2F</button>
+        </div>
+      </div>
+      <canvas id="blueprint-canvas" width="320" height="240"></canvas>
+      <div style="font-size:11px;color:#93c5fd;margin-top:6px;">提示：點擊藍圖任意房間可瞬間傳送（紅點＝你的位置）</div>
+    </div>
+
+    <div class="memory-popup glass-panel" id="memory-popup">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h4 id="mem-title">1992 年記憶銘牌</h4>
+        <button class="btn" style="padding:2px 8px;font-size:11px;" onclick="document.getElementById('memory-popup').classList.remove('open')">關閉</button>
+      </div>
+      <p id="mem-body"></p>
+    </div>
+
+    <div class="dpad">
+      <div></div><button id="m-up">▲</button><div></div>
+      <button id="m-left">◀</button><button id="m-down">▼</button><button id="m-right">▶</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from '../shared/vendor/three.module.js';
+
+    const container = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xdbeafe);
+    scene.fog = new THREE.Fog(0xdbeafe, 45, 130);
+
+    const camera = new THREE.PerspectiveCamera(62, container.clientWidth / container.clientHeight, 0.1, 200);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.domElement.className = 'webgl';
+    container.appendChild(renderer.domElement);
+
+    scene.add(new THREE.HemisphereLight(0xfffbeb, 0x94a3b8, 0.85));
+    const sun = new THREE.DirectionalLight(0xfff7ed, 1.35);
+    sun.position.set(26, 40, 22);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -35; sun.shadow.camera.right = 35;
+    sun.shadow.camera.top = 35; sun.shadow.camera.bottom = -35;
+    scene.add(sun);
+
+    // 1966 school materials (pure procedural code!)
+    const creamWallMat = new THREE.MeshStandardMaterial({ color: 0xf4efe6, roughness: 0.85 });
+    const dadoGreenMat = new THREE.MeshStandardMaterial({ color: 0x5c806a, roughness: 0.8 });
+    const terrazzoMat = new THREE.MeshStandardMaterial({ color: 0xd6d3cd, roughness: 0.55 });
+    const courtyardMat = new THREE.MeshStandardMaterial({ color: 0xc2b29b, roughness: 0.92 });
+    const grassMat = new THREE.MeshStandardMaterial({ color: 0x6b9e63, roughness: 0.95 });
+    const woodDeskMat = new THREE.MeshStandardMaterial({ color: 0x9c6644, roughness: 0.72 });
+    const darkWoodMat = new THREE.MeshStandardMaterial({ color: 0x4a2c1d, roughness: 0.7 });
+    const chalkboardMat = new THREE.MeshStandardMaterial({ color: 0x1e4631, roughness: 0.85 });
+    const tileRoofMat = new THREE.MeshStandardMaterial({ color: 0x9b4432, roughness: 0.78 });
+    const stairMat = new THREE.MeshStandardMaterial({ color: 0xa8a29e, roughness: 0.75 });
+
+    // Ground & courtyard (-24..24 x -18..18)
+    const lawn = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), grassMat);
+    lawn.rotation.x = -Math.PI / 2;
+    lawn.position.y = -0.05;
+    lawn.receiveShadow = true;
+    scene.add(lawn);
+
+    const yard = new THREE.Mesh(new THREE.PlaneGeometry(46, 36), courtyardMat);
+    yard.rotation.x = -Math.PI / 2;
+    yard.receiveShadow = true;
+    scene.add(yard);
+
+    function addWall(x, y, z, w, h, d, mat = creamWallMat, parent = scene) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(x, y + h / 2, z);
+      m.castShadow = true; m.receiveShadow = true;
+      parent.add(m);
+      return m;
+    }
+
+    // U-shaped 2-story school building:
+    // North wing: z = -15..-7, x = -20..20
+    // West wing:  x = -20..-12, z = -7..13
+    // East wing:  x = 12..20, z = -7..13
+    // South Entrance Archway: z = 13..17, x = -12..12
+    const FLOOR_H = 4.2;
+    const roofGroup = new THREE.Group();
+
+    // Floor slabs
+    addWall(0, 0, -11, 40, 0.14, 8, terrazzoMat);
+    addWall(-16, 0, 3, 8, 0.14, 20, terrazzoMat);
+    addWall(16, 0, 3, 8, 0.14, 20, terrazzoMat);
+
+    // 2F slabs
+    addWall(0, FLOOR_H, -11, 40, 0.18, 8, terrazzoMat);
+    addWall(-16, FLOOR_H, 3, 8, 0.18, 20, terrazzoMat);
+    addWall(16, FLOOR_H, 3, 8, 0.18, 20, terrazzoMat);
+
+    // 1F & 2F exterior walls + partition walls with doorways
+    for (let fl = 0; fl < 2; fl++) {
+      const by = fl * FLOOR_H;
+      // Back walls
+      addWall(0, by, -15, 40, FLOOR_H, 0.35, creamWallMat);
+      addWall(-20, by, 3, 0.35, FLOOR_H, 20, creamWallMat);
+      addWall(20, by, 3, 0.35, FLOOR_H, 20, creamWallMat);
+
+      // Courtyard-facing columns & balustrade
+      for (let x = -18; x <= 18; x += 4) {
+        addWall(x, by, -7, 0.45, FLOOR_H, 0.45, creamWallMat);
+        if (fl === 1 && x < 18) {
+          addWall(x + 2, by, -7, 3.6, 1.05, 0.18, dadoGreenMat);
+        }
+      }
+      for (let z = -3; z <= 11; z += 4) {
+        addWall(-12, by, z, 0.45, FLOOR_H, 0.45, creamWallMat);
+        addWall(12, by, z, 0.45, FLOOR_H, 0.45, creamWallMat);
+        if (fl === 1 && z < 11) {
+          addWall(-12, by, z + 2, 0.18, 1.05, 3.6, dadoGreenMat);
+          addWall(12, by, z + 2, 0.18, 1.05, 3.6, dadoGreenMat);
+        }
+      }
+      // Interior partitions with open doorway gap
+      for (const px of [-6, 6]) {
+        addWall(px, by, -12.6, 0.25, FLOOR_H, 4.6, creamWallMat);
+      }
+      addWall(-16, by, 3, 4.5, FLOOR_H, 0.25, creamWallMat);
+      addWall(16, by, 3, 4.5, FLOOR_H, 0.25, creamWallMat);
+    }
+
+    // 1966 Entrance Archway (South)
+    addWall(-6, 0, 14.5, 11, 3.8, 0.6, creamWallMat);
+    addWall(6, 0, 14.5, 11, 3.8, 0.6, creamWallMat);
+    addWall(0, 3.4, 14.5, 4.5, 1.8, 0.8, dadoGreenMat);
+
+    // Pitched tiled roofs (toggled off in 1:100 cutaway mode!)
+    const roofN = new THREE.Mesh(new THREE.BoxGeometry(41, 0.8, 9.2), tileRoofMat);
+    roofN.position.set(0, FLOOR_H * 2 + 0.4, -11);
+    roofGroup.add(roofN);
+    const roofW = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.8, 21), tileRoofMat);
+    roofW.position.set(-16, FLOOR_H * 2 + 0.4, 3);
+    roofGroup.add(roofW);
+    const roofE = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.8, 21), tileRoofMat);
+    roofE.position.set(16, FLOOR_H * 2 + 0.4, 3);
+    roofGroup.add(roofE);
+    scene.add(roofGroup);
+
+    // East staircase connecting 1F -> 2F (x=13.5..18.5, z=9..12.5)
+    for (let s = 0; s < 14; s++) {
+      const sy = (s / 14) * FLOOR_H;
+      const sz = 12.2 - (s / 14) * 5.2;
+      addWall(17.5, sy, sz, 2.4, 0.3, 0.42, stairMat);
+    }
+
+    // Central Courtyard Banyan Tree & Flagpole
+    const poleBase = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.7, 0.45, 8), stairMat);
+    poleBase.position.set(0, 0.22, 2);
+    scene.add(poleBase);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 9.5, 8), terrazzoMat);
+    pole.position.set(0, 4.75, 2);
+    scene.add(pole);
+
+    const banyanTrunk = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 1.1, 4.2, 8), darkWoodMat);
+    banyanTrunk.position.set(-6, 2.1, 2.5);
+    scene.add(banyanTrunk);
+    const banyanCrown = new THREE.Mesh(new THREE.DodecahedronGeometry(3.4, 1), grassMat);
+    banyanCrown.scale.set(1.3, 0.75, 1.3);
+    banyanCrown.position.set(-6, 5.2, 2.5);
+    scene.add(banyanCrown);
+
+    // Classroom furniture helper (2F Classrooms + 1F Assembly Hall)
+    function populateClassroom(cx, cy, cz) {
+      // Green chalkboard
+      addWall(cx, cy + 1.2, cz - 3.6, 4.8, 1.6, 0.12, chalkboardMat);
+      // 3x3 wooden desks & chairs
+      for (let r = 0; r < 3; r++) {
+        for (let c = -1; c <= 1; c++) {
+          const dx = cx + c * 2.2;
+          const dz = cz - 0.8 + r * 1.8;
+          addWall(dx, cy + 0.15, dz, 1.0, 0.65, 0.65, woodDeskMat);
+          addWall(dx, cy + 0.15, dz + 0.55, 0.55, 0.42, 0.45, darkWoodMat);
+        }
+      }
+    }
+    populateClassroom(-13, FLOOR_H, -10.8); // 2F 3年甲班
+    populateClassroom(0, FLOOR_H, -10.8);   // 2F 2年乙班
+    populateClassroom(13, FLOOR_H, -10.8);  // 2F 音樂美術教室
+
+    // Upright Piano in Music Room (2F East North)
+    addWall(15.5, FLOOR_H + 0.18, -13.2, 2.2, 1.3, 0.8, darkWoodMat);
+    // 1F Assembly Hall benches (West Wing 1F)
+    for (let r = 0; r < 5; r++) {
+      addWall(-16, 0.14, -4 + r * 1.5, 4.5, 0.48, 0.5, woodDeskMat);
+    }
+    // 1F Library Bookshelves (East North)
+    for (let b = 0; b < 3; b++) {
+      addWall(10 + b * 2.8, 0.14, -12.5, 0.5, 2.3, 3.6, darkWoodMat);
+    }
+
+    // Memory plaques (1992 childhood notes)
+    const MEMORIES = [
+      { id: 'gate', floor: 1, x: 0, z: 12.5, label: '1966 校門穿堂', title: '1966 校門穿堂 — 每日升旗與早操集合點', body: '1992 年每天早上七點半，大家排隊走過這座拱門。建築師在 1966 年藍圖特別設計了大跨距遮陽簷，下雨天也能整齊集合。' },
+      { id: 'tree', floor: 1, x: -4.2, z: 2.5, label: '中庭老榕樹', title: '中庭老榕樹與升旗台（1992 vs 2026）', body: '下課十分鐘只有跳房子與紅綠燈的笑聲。老同學今年回去拍照時，老榕樹氣根已經垂到地面，依然替穿堂遮蔭。' },
+      { id: 'hall', floor: 1, x: -15.5, z: 0, label: '1F 大禮堂', title: '1F 大禮堂 — 畢業典禮與雨天體育課', body: '原圖標註為「集會堂」，磨石子地板至今還留著木頭長椅的壓痕，也是 1992 年第一次上台領獎的地方。' },
+      { id: 'lib', floor: 1, x: 12, z: -10.5, label: '1F 圖書室', title: '1F 圖書室 — 午後西曬與木頭書架', body: '三排深褐色木書櫃中間總是飄著舊書味，下午三點陽光從北側窗格斜射進來。' },
+      { id: 'c3a', floor: 2, x: -13, z: -9.5, label: '2F 三年甲班', title: '2F 三年甲班 — 粉筆灰與吊扇的夏天', body: '靠走廊第三排第二個座位！黑板右下角永遠寫著今日值日生，抬頭就是兩支慢悠悠旋轉的三葉吊扇。' },
+      { id: 'music', floor: 2, x: 13, z: -9.5, label: '2F 音樂美術室', title: '2F 音樂教室 — 直立式舊鋼琴', body: '這台深褐色鋼琴從 1970 年代擺在這裡，從二樓走廊欄杆往下看正好能看到整個中庭升旗台。' },
+    ];
+
+    const markerMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+    const markerMeshes = [];
+    for (const m of MEMORIES) {
+      const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), markerMat);
+      orb.position.set(m.x, (m.floor - 1) * FLOOR_H + 1.5, m.z);
+      orb.userData = m;
+      scene.add(orb);
+      markerMeshes.push(orb);
+    }
+
+    // Player state
+    const player = { x: 0, y: 1.7, z: 10.5, yaw: 0, pitch: 0, floor: 1 };
+    let scaleModelMode = false;
+    let bpFloor = 1;
+
+    function teleportTo(x, z, floor) {
+      scaleModelMode = false;
+      roofGroup.visible = true;
+      document.getElementById('btn-scale-model').classList.remove('active');
+      player.floor = floor;
+      player.x = x;
+      player.z = z;
+      player.y = (floor - 1) * FLOOR_H + 1.75;
+      bpFloor = floor;
+      document.querySelectorAll('[data-bp-floor]').forEach(b => b.classList.toggle('active', Number(b.dataset.bpFloor) === floor));
+      document.getElementById('cur-floor').textContent = floor + 'F';
+    }
+
+    // 1966 Blueprint Canvas (40x36m campus mapped to 320x240)
+    const bpCanvas = document.getElementById('blueprint-canvas');
+    const bpCtx = bpCanvas.getContext('2d');
+    const ROOM_BOXES = {
+      1: [
+        { name: '大禮堂', x: -20, z: -7, w: 8, d: 20, tx: -16, tz: 1 },
+        { name: '校長室', x: -20, z: -15, w: 14, d: 8, tx: -13, tz: -10.5 },
+        { name: '教職員室', x: -6, z: -15, w: 12, d: 8, tx: 0, tz: -10.5 },
+        { name: '圖書室', x: 6, z: -15, w: 14, d: 8, tx: 12, tz: -10.5 },
+        { name: '樓梯間', x: 12, z: -7, w: 8, d: 20, tx: 16, tz: 4 },
+        { name: '中庭升旗台', x: -12, z: -7, w: 24, d: 20, tx: 0, tz: 5 },
+        { name: '校門穿堂', x: -12, z: 13, w: 24, d: 4, tx: 0, tz: 13 },
+      ],
+      2: [
+        { name: '美勞室', x: -20, z: -7, w: 8, d: 20, tx: -16, tz: 1 },
+        { name: '三年甲班', x: -20, z: -15, w: 14, d: 8, tx: -13, tz: -10.5 },
+        { name: '二年乙班', x: -6, z: -15, w: 12, d: 8, tx: 0, tz: -10.5 },
+        { name: '音樂教室', x: 6, z: -15, w: 14, d: 8, tx: 13, tz: -10.5 },
+        { name: '2F東側走廊', x: 12, z: -7, w: 8, d: 20, tx: 16, tz: 4 },
+      ],
+    };
+
+    function worldToBp(wx, wz) {
+      const px = ((wx + 22) / 44) * bpCanvas.width;
+      const py = ((wz + 17) / 36) * bpCanvas.height;
+      return [px, py];
+    }
+
+    function drawBlueprint() {
+      bpCtx.fillStyle = '#0c274d';
+      bpCtx.fillRect(0, 0, bpCanvas.width, bpCanvas.height);
+      // Grid lines
+      bpCtx.strokeStyle = 'rgba(147, 197, 253, 0.14)';
+      bpCtx.lineWidth = 1;
+      for (let gx = 0; gx < bpCanvas.width; gx += 16) { bpCtx.beginPath(); bpCtx.moveTo(gx, 0); bpCtx.lineTo(gx, bpCanvas.height); bpCtx.stroke(); }
+      for (let gy = 0; gy < bpCanvas.height; gy += 16) { bpCtx.beginPath(); bpCtx.moveTo(0, gy); bpCtx.lineTo(bpCanvas.width, gy); bpCtx.stroke(); }
+
+      const rooms = ROOM_BOXES[bpFloor];
+      bpCtx.font = '11px sans-serif';
+      bpCtx.textAlign = 'center';
+      bpCtx.textBaseline = 'middle';
+      for (const r of rooms) {
+        const [x0, y0] = worldToBp(r.x, r.z);
+        const [x1, y1] = worldToBp(r.x + r.w, r.z + r.d);
+        bpCtx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+        bpCtx.fillRect(x0, y0, x1 - x0, y1 - y0);
+        bpCtx.strokeStyle = '#93c5fd';
+        bpCtx.lineWidth = 1.5;
+        bpCtx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+        bpCtx.fillStyle = '#e0f2fe';
+        bpCtx.fillText(r.name, (x0 + x1) / 2, (y0 + y1) / 2);
+      }
+
+      // Draw player dot
+      const [px, py] = worldToBp(player.x, player.z);
+      bpCtx.fillStyle = '#ef4444';
+      bpCtx.beginPath();
+      bpCtx.arc(px, py, 5, 0, Math.PI * 2);
+      bpCtx.fill();
+      bpCtx.strokeStyle = '#ffffff';
+      bpCtx.stroke();
+    }
+
+    bpCanvas.addEventListener('click', e => {
+      const rect = bpCanvas.getBoundingClientRect();
+      const cx = (e.clientX - rect.left) * (bpCanvas.width / rect.width);
+      const cy = (e.clientY - rect.top) * (bpCanvas.height / rect.height);
+      const wx = (cx / bpCanvas.width) * 44 - 22;
+      const wz = (cy / bpCanvas.height) * 36 - 17;
+      for (const r of ROOM_BOXES[bpFloor]) {
+        if (wx >= r.x && wx <= r.x + r.w && wz >= r.z && wz <= r.z + r.d) {
+          teleportTo(r.tx, r.tz, bpFloor);
+          document.getElementById('cur-room').textContent = r.name;
+          return;
+        }
+      }
+      teleportTo(wx, wz, bpFloor);
+    });
+
+    document.querySelectorAll('[data-bp-floor]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        bpFloor = Number(btn.dataset.bpFloor);
+        document.querySelectorAll('[data-bp-floor]').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    document.getElementById('btn-scale-model').addEventListener('click', e => {
+      scaleModelMode = !scaleModelMode;
+      roofGroup.visible = !scaleModelMode;
+      e.target.classList.toggle('active', scaleModelMode);
+    });
+
+    document.getElementById('btn-floor-btn').addEventListener('click', e => {
+      const nextFloor = player.floor === 1 ? 2 : 1;
+      teleportTo(nextFloor === 2 ? -13 : 0, nextFloor === 2 ? -9.5 : 8, nextFloor);
+      e.target.textContent = nextFloor === 2 ? '返回 1F 中庭' : '前往 2F 教室區';
+    });
+
+    // Controls: keyboard + drag-look + D-pad
+    const keys = {};
+    window.addEventListener('keydown', e => { keys[e.code] = true; });
+    window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+    function bindPad(id, code) {
+      const el = document.getElementById(id);
+      el.addEventListener('mousedown', () => keys[code] = true);
+      el.addEventListener('mouseup', () => keys[code] = false);
+      el.addEventListener('mouseleave', () => keys[code] = false);
+      el.addEventListener('touchstart', e => { e.preventDefault(); keys[code] = true; });
+      el.addEventListener('touchend', () => keys[code] = false);
+    }
+    bindPad('m-up', 'KeyW'); bindPad('m-down', 'KeyS'); bindPad('m-left', 'KeyA'); bindPad('m-right', 'KeyD');
+
+    let dragging = false, lastX = 0, lastY = 0;
+    renderer.domElement.addEventListener('mousedown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+    window.addEventListener('mouseup', () => dragging = false);
+    window.addEventListener('mousemove', e => {
+      if (!dragging || scaleModelMode) return;
+      player.yaw -= (e.clientX - lastX) * 0.0045;
+      player.pitch = Math.max(-0.85, Math.min(0.85, player.pitch - (e.clientY - lastY) * 0.004));
+      lastX = e.clientX; lastY = e.clientY;
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+
+    const clock = new THREE.Clock();
+    let activeMemId = '';
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      if (!scaleModelMode) {
+        const fwd = (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0);
+        const str = (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0);
+        const spd = 7.5 * dt;
+        player.x += (-Math.sin(player.yaw) * fwd + Math.cos(player.yaw) * str) * spd;
+        player.z += (-Math.cos(player.yaw) * fwd - Math.sin(player.yaw) * str) * spd;
+        player.x = Math.max(-19.2, Math.min(19.2, player.x));
+        player.z = Math.max(-14.2, Math.min(16.0, player.z));
+
+        camera.position.set(player.x, player.y, player.z);
+        camera.rotation.order = 'YXZ';
+        camera.rotation.y = player.yaw;
+        camera.rotation.x = player.pitch;
+      } else {
+        // 1:100 architectural scale model camera
+        const ang = clock.elapsedTime * 0.14;
+        camera.position.lerp(new THREE.Vector3(Math.sin(ang) * 28, 34, Math.cos(ang) * 28), 0.06);
+        camera.lookAt(0, 2, -2);
+      }
+
+      // Spin memory markers & auto-show memory card when close
+      let closestMem = null;
+      for (const m of markerMeshes) {
+        m.rotation.y += dt * 1.8;
+        const d = Math.hypot(player.x - m.userData.x, player.z - m.userData.z);
+        if (m.userData.floor === player.floor && d < 3.2) closestMem = m.userData;
+      }
+      if (closestMem && closestMem.id !== activeMemId) {
+        activeMemId = closestMem.id;
+        document.getElementById('mem-title').textContent = closestMem.title;
+        document.getElementById('mem-body').textContent = closestMem.body;
+        document.getElementById('memory-popup').classList.add('open');
+        document.getElementById('cur-room').textContent = closestMem.label;
+      }
+
+      drawBlueprint();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>

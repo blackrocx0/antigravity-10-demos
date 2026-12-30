@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Case 07｜自架電子報系統（AI Compass）</title>
+  <link rel="stylesheet" href="../shared/theme.css" />
+  <style>
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 24px 20px 60px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi { padding: 16px; }
+    .kpi .lbl { font-size: 12px; color: var(--muted); }
+    .kpi .val { font-size: 26px; font-weight: 800; font-family: var(--font-mono); margin-top: 4px; color: #f8fafc; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .panel { padding: 22px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+    input[type="text"], input[type="email"], select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.7); color: var(--text); font-family: inherit; font-size: 13.5px;
+    }
+    textarea { min-height: 150px; font-family: var(--font-mono); font-size: 12.5px; }
+    label { display: block; font-size: 12.5px; color: #cbd5e1; margin: 10px 0 5px; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; }
+    .msg-box { margin-top: 12px; padding: 11px 14px; border-radius: 9px; font-size: 13px; display: none; }
+    .msg-box.ok { display: block; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.45); color: #6ee7b7; }
+    .msg-box.err { display: block; background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.45); color: #fecaca; }
+    iframe.mail-frame { width: 100%; height: 420px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-btn" href="../index.html">← 返回 10 玩法總覽</a>
+      <span class="badge badge-tier3">CASE 07 · 自架電子報</span>
+      <span style="font-size:13px;color:var(--muted);">SQLite 真實資料庫・防免洗信箱・先測再發閘門・開信/點擊追蹤・SES 成本試算</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="kpi-grid">
+      <div class="glass-panel kpi"><div class="lbl">活躍訂閱者</div><div class="val" id="k-active">-</div></div>
+      <div class="glass-panel kpi"><div class="lbl">攔截免洗信箱次數</div><div class="val" style="color:#fbbf24;" id="k-blocked">-</div></div>
+      <div class="glass-panel kpi"><div class="lbl">群發送出總數</div><div class="val" style="color:#38bdf8;" id="k-sent">-</div></div>
+      <div class="glass-panel kpi"><div class="lbl">累計開信次數</div><div class="val" style="color:#34d399;" id="k-opens">-</div></div>
+      <div class="glass-panel kpi"><div class="lbl">累計點擊次數</div><div class="val" style="color:#c084fc;" id="k-clicks">-</div></div>
+    </div>
+
+    <div class="tabs">
+      <button class="btn active" data-tab="signup">1. 訂閱與指南解鎖（含防免洗信箱測試）</button>
+      <button class="btn" data-tab="compose">2. 發報編輯器（先測再發閘門）</button>
+      <button class="btn" data-tab="outbox">3. 本地模擬信箱 & 即時開信/點擊</button>
+      <button class="btn" data-tab="analytics">4. 訂閱名單 & AWS SES 成本計算機</button>
+    </div>
+
+    <!-- Tab 1: Signup -->
+    <section class="glass-panel panel tab-pane" id="tab-signup">
+      <div class="grid-2">
+        <div>
+          <h2 style="margin:0 0 8px;">一鍵訂閱《AI Compass》實戰電子報</h2>
+          <p style="font-size:13.5px;color:var(--muted);line-height:1.6;">
+            輸入真實信箱訂閱後，系統會寫入 SQLite、發出歡迎信並立刻解鎖《Antigravity 實戰指南》下載連結；若使用免洗信箱（如 <code>mailinator.com</code>、<code>10minutemail.com</code>）則會直接攔截並記錄。
+          </p>
+          <label>顯示名稱</label>
+          <input type="text" id="sub-name" placeholder="例如：小陳" />
+          <label>電子郵件地址</label>
+          <input type="email" id="sub-email" placeholder="you@example.com" />
+          <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+            <button class="btn btn-primary" id="btn-subscribe">訂閱並解鎖實戰指南</button>
+            <button class="btn btn-warn" id="btn-test-burner">一鍵測試免洗信箱攔截 (mailinator.com)</button>
+          </div>
+          <div class="msg-box" id="sub-msg"></div>
+        </div>
+        <div style="padding:18px;border-radius:12px;background:rgba(2,6,23,0.55);border:1px solid var(--border);">
+          <h3 style="margin:0 0 10px;font-size:16px;">解鎖預覽區</h3>
+          <div id="guide-box" style="font-size:13.5px;color:var(--muted);line-height:1.6;">
+            尚未訂閱解鎖。完成左側訂閱後，這裡會出現專屬 Token 與指南下載按鈕。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Compose & Safe Gate -->
+    <section class="glass-panel panel tab-pane" id="tab-compose" style="display:none;">
+      <div class="grid-2">
+        <div>
+          <h2 style="margin:0 0 8px;">建立電子報草稿</h2>
+          <label>期數標題（管理用）</label>
+          <input type="text" id="camp-title" value="Issue #02 — 實戰經驗總整理" />
+          <label>信件主旨</label>
+          <input type="text" id="camp-subject" value="【AI Compass #02】用 Antigravity 一隊 AI 審安全與跑測試" />
+          <label>版型模板</label>
+          <select id="camp-tpl">
+            <option value="editorial">Editorial Cream（優雅閱讀風格）</option>
+            <option value="tech">Tech Dark Neon（工程師深色風格）</option>
+            <option value="digest">Warm Digest（暖陽摘要風格）</option>
+          </select>
+          <label>HTML 內文（支援 <code>{{name}}</code> 個人化變數與站內追蹤連結）</label>
+          <textarea id="camp-body">&lt;p&gt;嗨 {{name}}，這是最新一期的本地自架電子報！&lt;/p&gt;
+&lt;p&gt;點擊這裡查看：&lt;a href="/09-security-audit-swarm/index.html"&gt;Case 09 安全審查報告&lt;/a&gt; 或 &lt;a href="/10-honest-test-swarm/index.html"&gt;Case 10 誠實測試面板&lt;/a&gt;。&lt;/p&gt;</textarea>
+          <div style="margin-top:12px;">
+            <button class="btn btn-primary" id="btn-create-camp">儲存新草稿</button>
+          </div>
+          <div class="msg-box" id="camp-msg"></div>
+        </div>
+        <div>
+          <h2 style="margin:0 0 8px;">發送安全閘門（先測再發）</h2>
+          <p style="font-size:13px;color:var(--muted);">系統強制要求每一期草稿必須先執行「寄送測試信」，後端才會放行「群發」按鈕，防止未檢查的錯字或破圖寄給所有訂閱者。</p>
+          <div id="campaign-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Outbox -->
+    <section class="glass-panel panel tab-pane" id="tab-outbox" style="display:none;">
+      <div class="grid-2">
+        <div>
+          <h3 style="margin:0 0 10px;">已寄出信件佇列（Outbox，支援真實開信/點擊追蹤）</h3>
+          <div style="max-height:430px;overflow:auto;">
+            <table>
+              <thead><tr><th>類型</th><th>收件人</th><th>主旨</th><th>開信</th><th>點擊</th><th>動作</th></tr></thead>
+              <tbody id="outbox-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <h3 style="margin:0 0 10px;">信件內容預覽（開啟即觸發 1x1 追蹤像素）</h3>
+          <iframe class="mail-frame" id="mail-frame" sandbox=""></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Analytics & Cost Calculator -->
+    <section class="glass-panel panel tab-pane" id="tab-analytics" style="display:none;">
+      <div class="grid-2">
+        <div>
+          <h3 style="margin:0 0 10px;">AWS SES vs 付費電子報平台 月費試算</h3>
+          <label>訂閱者人數：<strong id="calc-subs-lbl">100</strong> 人（每月發 4 封）</label>
+          <input type="range" id="calc-slider" min="100" max="20000" step="100" value="100" style="width:100%;accent-color:#10b981;" />
+          <div style="margin-top:14px;display:grid;gap:8px;font-size:13.5px;">
+            <div style="padding:12px;border-radius:10px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);">
+              自架 + AWS SES（$0.10 / 千封 + 低額主機）：<strong id="calc-ses" style="font-size:18px;color:#6ee7b7;">$0.40 / 月</strong>
+            </div>
+            <div style="padding:12px;border-radius:10px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);">
+              常見付費 SaaS 電子報平台估計月費：<strong id="calc-saas" style="font-size:18px;color:#fca5a5;">$29.00 / 月</strong>
+            </div>
+          </div>
+          <h4 style="margin:20px 0 8px;">近期被攔截的免洗/垃圾信箱</h4>
+          <table>
+            <thead><tr><th>信箱</th><th>攔截原因</th></tr></thead>
+            <tbody id="blocked-tbody"></tbody>
+          </table>
+        </div>
+        <div>
+          <h3 style="margin:0 0 10px;">訂閱者資料庫（SQLite）</h3>
+          <div style="max-height:380px;overflow:auto;">
+            <table>
+              <thead><tr><th>Email</th><th>名稱</th><th>狀態</th></tr></thead>
+              <tbody id="subs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../shared/demo-api.js"></script>
+  <script>
+    const msgBox = (id, text, ok) => {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = 'msg-box ' + (ok ? 'ok' : 'err');
+    };
+
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.tab-pane').forEach(p => p.style.display = p.id === 'tab-' + btn.dataset.tab ? 'block' : 'none');
+      });
+    });
+
+    async function refreshStats() {
+      const res = await AntigravityApi.apiFetch('/api/newsletter/stats');
+      const d = await res.json();
+      document.getElementById('k-active').textContent = d.active_subscribers;
+      document.getElementById('k-blocked').textContent = d.blocked_count;
+      document.getElementById('k-sent').textContent = d.broadcast_sent;
+      document.getElementById('k-opens').textContent = d.total_opens;
+      document.getElementById('k-clicks').textContent = d.total_clicks;
+
+      // Campaigns
+      const cWrap = document.getElementById('campaign-list');
+      cWrap.innerHTML = '';
+      for (const c of d.campaigns) {
+        const card = document.createElement('div');
+        card.style.cssText = 'padding:12px;border-radius:10px;border:1px solid var(--border);background:rgba(2,6,23,0.55);';
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <strong>${escapeHtml(c.title)}</strong>
+            <span class="badge">${escapeHtml(c.status)}</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin:4px 0 10px;">主旨：${escapeHtml(c.subject)}<br/>測試信時間：${c.tested_at ? escapeHtml(c.tested_at.slice(0,19)) : '尚未測試'}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn" data-send-test="${c.id}">1. 寄送測試信</button>
+            <button class="btn ${c.tested_at ? 'btn-success' : 'btn-danger'}" data-broadcast="${c.id}">2. 群發給所有訂閱者</button>
+          </div>
+        `;
+        cWrap.appendChild(card);
+      }
+      cWrap.querySelectorAll('[data-send-test]').forEach(b => {
+        b.addEventListener('click', async () => {
+          const r = await AntigravityApi.apiFetch('/api/newsletter/send-test', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ campaign_id: Number(b.dataset.sendTest) }) });
+          const ans = await r.json();
+          msgBox('camp-msg', r.ok ? '已寄出測試信！安全閘門已解鎖，可點選「群發」。' : ans.error, r.ok);
+          refreshStats();
+        });
+      });
+      cWrap.querySelectorAll('[data-broadcast]').forEach(b => {
+        b.addEventListener('click', async () => {
+          const r = await AntigravityApi.apiFetch('/api/newsletter/broadcast', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ campaign_id: Number(b.dataset.broadcast) }) });
+          const ans = await r.json();
+          msgBox('camp-msg', r.ok ? `已成功群發給 ${ans.sent_count} 位活躍訂閱者！請到「本地模擬信箱」檢視。` : ans.error, r.ok);
+          refreshStats();
+        });
+      });
+
+      // Outbox
+      const ob = document.getElementById('outbox-tbody');
+      ob.innerHTML = d.outbox.map(o => `
+        <tr>
+          <td><span class="badge">${escapeHtml(o.kind)}</span></td>
+          <td>${escapeHtml(o.recipient_email)}</td>
+          <td>${escapeHtml(o.subject.slice(0, 26))}</td>
+          <td>${o.opened_count}</td>
+          <td>${o.clicked_count}</td>
+          <td><button class="btn" style="padding:4px 8px;font-size:11.5px;" data-open-mail="${o.id}">開啟信件</button></td>
+        </tr>
+      `).join('');
+      ob.querySelectorAll('[data-open-mail]').forEach(b => {
+        b.addEventListener('click', async () => {
+          const r = await AntigravityApi.apiFetch('/api/newsletter/outbox-item?id=' + b.dataset.openMail);
+          const item = await r.json();
+          const frame = document.getElementById('mail-frame');
+          frame.srcdoc = item.rendered_html;
+          // Refresh KPIs shortly after tracking pixel loads inside iframe
+          setTimeout(refreshStats, 450);
+        });
+      });
+
+      document.getElementById('subs-tbody').innerHTML = d.subscribers.map(s => `
+        <tr><td>${escapeHtml(s.email)}</td><td>${escapeHtml(s.name)}</td><td><span class="badge">${escapeHtml(s.status)}</span></td></tr>
+      `).join('');
+      document.getElementById('blocked-tbody').innerHTML = d.blocked_attempts.map(b => `
+        <tr><td>${escapeHtml(b.email)}</td><td style="color:#fca5a5;">${escapeHtml(b.reason)}</td></tr>
+      `).join('');
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    async function doSubscribe(email, name) {
+      const r = await AntigravityApi.apiFetch('/api/newsletter/subscribe', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ email, name }),
+      });
+      const d = await r.json();
+      if (r.ok && d.accepted) {
+        msgBox('sub-msg', `訂閱成功！歡迎信已送入 Outbox，指南已解鎖。`, true);
+        const safeGuideUrl = (d.guide_url && (d.guide_url.startsWith('/') || d.guide_url.startsWith('blob:'))) ? d.guide_url : '#';
+        document.getElementById('guide-box').innerHTML = `
+          <div style="color:#6ee7b7;font-weight:700;margin-bottom:8px;">已為 ${escapeHtml(d.email)} 解鎖指南</div>
+          <div>專屬解鎖 Token：<code>${escapeHtml(d.unlock_token)}</code></div>
+          <div style="margin-top:12px;"><a class="btn btn-success" href="${escapeHtml(safeGuideUrl)}" download="antigravity-starter-guide.md">下載實戰指南 (.md)</a></div>
+        `;
+      } else {
+        msgBox('sub-msg', `已攔截：${d.reason}`, false);
+      }
+      refreshStats();
+    }
+
+    document.getElementById('btn-subscribe').addEventListener('click', () => {
+      doSubscribe(document.getElementById('sub-email').value, document.getElementById('sub-name').value);
+    });
+    document.getElementById('btn-test-burner').addEventListener('click', () => {
+      document.getElementById('sub-email').value = 'spammer99@mailinator.com';
+      doSubscribe('spammer99@mailinator.com', 'SpamBot');
+    });
+
+    document.getElementById('btn-create-camp').addEventListener('click', async () => {
+      const r = await AntigravityApi.apiFetch('/api/newsletter/campaigns', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+          title: document.getElementById('camp-title').value,
+          subject: document.getElementById('camp-subject').value,
+          template_id: document.getElementById('camp-tpl').value,
+          body_html: document.getElementById('camp-body').value,
+        }),
+      });
+      const d = await r.json();
+      msgBox('camp-msg', r.ok ? `已建立草稿 #${d.id}，請先點選「1. 寄送測試信」。` : d.error, r.ok);
+      refreshStats();
+    });
+
+    // Cost calculator
+    const calcSlider = document.getElementById('calc-slider');
+    const updateCost = () => {
+      const n = Number(calcSlider.value);
+      document.getElementById('calc-subs-lbl').textContent = n.toLocaleString();
+      const ses = (n * 4 / 1000) * 0.10 + (n <= 100 ? 0.35 : (n <= 1000 ? 2.2 : 18.0));
+      const saas = n <= 500 ? 29 : (n <= 2500 ? 49 : (n <= 10000 ? 119 : 199));
+      document.getElementById('calc-ses').textContent = '$' + ses.toFixed(2) + ' / 月';
+      document.getElementById('calc-saas').textContent = '$' + saas.toFixed(2) + ' / 月';
+    };
+    calcSlider.addEventListener('input', updateCost);
+    updateCost();
+    refreshStats();
+  </script>
+</body>
+</html>

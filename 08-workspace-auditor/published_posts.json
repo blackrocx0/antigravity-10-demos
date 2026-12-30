@@ -1,0 +1,30 @@
+[
+  {
+    "platform": "YouTube",
+    "campaign_code": "AG-01",
+    "title": "九份雨夜空拍 30 秒實拍感展示 (Demo)",
+    "url": "https://www.youtube.com/watch?v=demo_jiufen_01",
+    "published_at": "2026-12-10T19:00:00Z"
+  },
+  {
+    "platform": "X",
+    "campaign_code": "AG-02",
+    "title": "紙藝五季摺紙車遊戲開箱 Thread",
+    "url": "https://x.com/demo_account/status/9000000002",
+    "published_at": "2026-12-12T14:30:00Z"
+  },
+  {
+    "platform": "LinkedIn",
+    "campaign_code": "AG-07",
+    "title": "自架電子報：百人訂閱不到半美元實作筆記",
+    "url": "https://www.linkedin.com/posts/demo_ag07_newsletter",
+    "published_at": "2026-12-18T09:15:00Z"
+  },
+  {
+    "platform": "YouTube",
+    "campaign_code": "AG-08",
+    "title": "一晚審完 120 個專案資料夾實測分享",
+    "url": "https://www.youtube.com/watch?v=demo_auditor_08",
+    "published_at": "2026-12-21T18:00:00Z"
+  }
+]
